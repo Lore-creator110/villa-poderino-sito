@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d5c86">
+<meta name="robots" content="noindex">
+<title>Poderino gestionale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for one person on a phone: calm, legible, nothing decorative
+   IDEA the reception desk book of the villa: one line per apartment, stays drawn across the days
+   PICTURE the calendar timeline, stays as bars across nights
+   COLOUR white, olive ink, sea blue = confermata, amber = in attesa di acconto, grey-blue = portali, hatched grey = blocco
+   TYPE Marcellus for the few titles, Figtree for everything else
+   LAYOUT top bar, one view at a time, tab bar at the bottom on phone and at the top on desktop */
+:root{--bg:#fff;--ink:#1f2a1f;--muted:#5d6658;--line:#e4e2da;--soft:#f4f3ee;--sea:#1d5c86;--sea2:#164a6d;--amber:#e0a43a;--amberbg:#fdf1db;--portal:#7d93a8;--block:#a9ada4;--red:#b4432c;--ok:#2e7d4f;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--sea);color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--sea2)}
+.btn.sec{background:var(--soft);color:var(--ink)}
+.btn.sec:hover{background:#e9e7df}
+.btn.ok{background:var(--ok)}
+.btn.danger{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1.5px solid #d6d4cb;border-radius:8px;background:#fff;width:100%;font-size:16px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.hide{display:none!important}
+/* login */
+#login{height:100%;display:grid;place-items:center;padding:24px;background:var(--sea);color:#fff}
+#login form{width:min(380px,100%);display:grid;gap:14px}
+#login h1{font-size:40px}
+#login p{margin:0;color:#d4e3ee}
+#login input{border-color:transparent}
+#login .btn{background:#fff;color:var(--sea)}
+#login .err{color:#ffd8cc;min-height:1.4em;font-weight:600}
+#login .link{background:none;border:0;color:#d4e3ee;text-decoration:underline;cursor:pointer;justify-self:start;padding:0;min-height:32px}
+/* shell */
+#app{height:100%;display:flex;flex-direction:column}#app>*{flex:none}#app>main{flex:1 1 auto;min-height:0}.bar{order:0}.demo{order:1}main{order:2}.tabs{order:3}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+.bar h1{font-size:22px}
+.bar .r{display:flex;gap:8px;align-items:center}
+.demo{background:var(--amberbg);color:#7a5410;font-size:14px;font-weight:600;padding:8px 16px;border-bottom:1px solid #f0dcb4}
+main{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 28px}
+.view{max-width:1100px;margin:0 auto}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{border:0;background:none;min-height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--sea)}
+@media(min-width:900px){.tabs{order:1;border-top:0;border-bottom:1px solid var(--line);display:flex;gap:4px;padding:0 12px}.tabs button{display:flex;min-height:48px;padding:0 14px;font-size:15px;gap:8px}.tabs button[aria-current=page]{box-shadow:inset 0 -3px 0 var(--sea)}.demo{order:2}main{order:3}}
+.h2{font-size:28px;margin:4px 0 14px}
+.sub{color:var(--muted);margin:-8px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.card h3{font:700 15px Figtree,sans-serif;margin:0 0 10px;color:var(--muted)}
+.empty{color:var(--muted);font-size:15px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stay{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.stay:first-of-type{border-top:0}
+.stay .dot{width:10px;height:10px;border-radius:50%}
+.stay b{font-weight:600}
+.stay small{color:var(--muted);font-size:14px;grid-column:2}
+.stay .amt{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.st-confirmed{background:#e3eef6;color:var(--sea2)}.st-hold{background:var(--amberbg);color:#7a5410}.st-expired{background:#f6e3df;color:var(--red)}.st-cancelled{background:var(--soft);color:var(--muted)}.st-portal{background:#e8edf2;color:#445a6e}.st-block{background:var(--soft);color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi small{color:var(--muted);font-weight:600;font-size:13px}
+.occ{display:grid;gap:8px}
+.occ .l{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.occ .t{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.occ .t i{display:block;height:100%;background:var(--sea)}
+/* calendar */
+.calh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.calh .m{font:400 26px Marcellus,serif;min-width:9ch;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:18px;height:10px;border-radius:3px;display:inline-block}
+.tl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.tl-in{display:grid;grid-template-columns:92px auto;position:relative}
+.tl .nm{position:sticky;left:0;z-index:3;background:#fff;border-right:1px solid var(--line);display:flex;align-items:center;padding:0 10px;font-weight:700;font-size:14px;height:58px;border-top:1px solid var(--line)}
+.tl .nm.hd{height:46px;border-top:0}
+.days{display:flex}
+.days div{width:var(--cw);flex:none;text-align:center;font-size:12px;line-height:1.15;color:var(--muted);padding-top:7px;height:46px;border-left:1px solid #f0efe9}
+.days div b{display:block;font-size:15px;color:var(--ink)}
+.days div.we{background:#fafaf7}
+.days div.td b{color:#fff;background:var(--sea);border-radius:6px;width:26px;margin:0 auto}
+.lane{position:relative;height:58px;border-top:1px solid var(--line);display:flex}
+.lane .c{width:var(--cw);flex:none;border-left:1px solid #f0efe9;cursor:pointer;background:none;border-top:0;border-right:0;border-bottom:0;padding:0}
+.lane .c.we{background:#fafaf7}
+.lane .c:hover{background:#eef4f8}
+.bk{position:absolute;top:9px;height:40px;border-radius:8px;color:#fff;font-size:13px;font-weight:700;padding:3px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;border:0;text-align:left;line-height:1.2;z-index:2}
+.bk small{display:block;font-weight:500;opacity:.9;font-size:12px}
+.bk.confirmed{background:var(--sea)}
+.bk.hold{background:repeating-linear-gradient(135deg,var(--amber) 0 8px,#e8b354 8px 16px);color:#3b2a06}
+.bk.portal{background:var(--portal)}
+.bk.block{background:repeating-linear-gradient(135deg,#c9ccc4 0 6px,#b7bab1 6px 12px);color:#2c302a}
+.hint{font-size:14px;color:var(--muted);margin:10px 0 0}
+/* lists */
+.filters{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.filters button{border:0;background:var(--soft);border-radius:99px;min-height:38px;padding:0 14px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff}
+.bcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;cursor:pointer;background:#fff;width:100%;text-align:left}
+.bcard:hover{border-color:#c9c7bd}
+.bcard b{font-size:17px}
+.bcard .d{color:var(--muted);font-size:14px}
+.bcard .amt{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.search{margin-bottom:14px}
+.guest{padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;display:grid;gap:6px}
+.guest .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.guest b{font-size:17px}
+.guest .d{color:var(--muted);font-size:14px}
+/* settings */
+.set{display:grid;gap:18px}
+.set section{border:1px solid var(--line);border-radius:12px;padding:16px}
+.set h3{font:400 22px Marcellus,serif;margin:0 0 4px}
+.set .sub{margin:0 0 14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.seasons{display:grid;gap:8px;margin:12px 0}
+.season{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 44px;gap:8px;align-items:end}
+.season .x{min-height:44px;border:0;background:var(--soft);border-radius:8px;cursor:pointer;font-size:18px}
+@media(max-width:560px){.season{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}.season label:nth-child(3){grid-column:1}}
+.codes{display:grid;gap:8px;margin-bottom:12px}
+.code{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--soft);border-radius:10px}
+.code b{font-family:ui-monospace,monospace;font-size:16px}
+.saved{color:var(--ok);font-weight:600;font-size:14px;min-height:1.4em;margin:8px 0 0}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(20,28,20,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:min(640px,100%);max-height:92%;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:16px}}
+.sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sheet h2{font-size:28px}
+.sheet .x{border:0;background:var(--soft);border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:20px;flex:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 16px;font-size:15px}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.actions{display:grid;gap:8px}
+.actions .row .btn{flex:1}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.formgrid .full{grid-column:1/-1}
+.ferr{color:var(--red);font-weight:600;min-height:1.4em;margin:6px 0 0}
+.quote{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.quote b{font-size:18px}
+</style>
+</head>
+<body>
+
+<div id="login" class="hide">
+  <form id="lf" novalidate>
+    <h1>Il Poderino</h1>
+    <p>Gestionale prenotazioni</p>
+    <label>Email<input type="email" id="le" autocomplete="username" required></label>
+    <label>Password<input type="password" id="lp" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Entra</button>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="link" type="button" id="lreset">Password dimenticata?</button>
+  </form>
+</div>
+
+<div id="app" class="hide">
+  <header class="bar"><h1>Il Poderino</h1><div class="r"><button class="btn sm" id="bNew">+ Nuova</button><button class="btn sec sm" id="bOut">Esci</button></div></header>
+  <nav class="tabs" id="tabs">
+    <button data-v="oggi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Oggi</button>
+    <button data-v="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
+    <button data-v="pren"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>Prenotazioni</button>
+    <button data-v="osp"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>Ospiti</button>
+    <button data-v="imp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Impostazioni</button>
+  </nav>
+  <div class="demo hide" id="demo">Modalità prova: dati di esempio, nessuna modifica arriva al database.</div>
+  <main id="main"><div class="view" id="view"></div></main>
+</div>
+
+<div id="sheet" class="sheet-bg hide" role="dialog" aria-modal="true"><div class="sheet" id="sheetIn"></div></div>
+
+<script type="module">
+/* =========================================================
+   Configurazione Firebase (progetto "Gestione appartamenti")
+   ========================================================= */
+const CONFIG={apiKey:"AIzaSyB_nYTr69e8NYub00FSCkLqG5aN_an0Ayk",authDomain:"gestione-appartamenti-72ea7.firebaseapp.com",projectId:"gestione-appartamenti-72ea7",storageBucket:"gestione-appartamenti-72ea7.firebasestorage.app",messagingSenderId:"1045384983547",appId:"1:1045384983547:web:92adb6b1f66e91ac1dd15e"};
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+const APTS=[{id:'piccolino',name:'Il Piccolino',short:'Piccolino'},{id:'rosa',name:'Il Rosa',short:'Rosa'},{id:'bianco',name:'Il Bianco',short:'Bianco'}];
+const SRC={site:'Sito',phone:'Diretta',booking:'Booking.com',airbnb:'Airbnb',block:'Blocco'};
+
+/* ---------------- utilità ---------------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const add=(s,n)=>{const d=parse(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const now=()=>Date.now();
+const local=new Date();const TODAY=local.getFullYear()+'-'+pad(local.getMonth()+1)+'-'+pad(local.getDate());
+const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const GG=['D','L','M','M','G','V','S'];
+const fd=s=>{const d=parse(s);return d.getUTCDate()+' '+MESI[d.getUTCMonth()].slice(0,3)};
+const fdl=s=>{const d=parse(s);return d.getUTCDate()+' '+MESI[d.getUTCMonth()]};
+const eur=n=>(Math.round((n||0)*100)/100).toLocaleString('it-IT',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';
+const aptName=id=>(APTS.find(a=>a.id===id)||{name:id}).name;
+const nightsOf=(a,b)=>{const out=[];for(let d=a;d<b;d=add(d,1))out.push(d);return out};
+const ago=ms=>{const h=Math.round((ms-now())/36e5);if(h<=0)return 'scaduto';if(h<48)return 'scade tra '+h+' h';return 'scade tra '+Math.round(h/24)+' giorni'};
+
+/* prezzo di una notte: vale l'ultima stagione che contiene la data */
+function inSeason(md,f,t){return f<=t?(md>=f&&md<=t):(md>=f||md<=t)}
+function night(l,date){let r={price:+l.basePrice||0,min:+l.minNights||1};for(const s of l.seasons||[])if(s.from&&s.to&&inSeason(date.slice(5),s.from,s.to))r={price:+s.price||0,min:+s.minNights||r.min};return r}
+function quote(aptId,ci,co,codePct=0){
+  const l=S.listings[aptId]||{},st=S.pub;const ns=nightsOf(ci,co);
+  const subtotal=ns.reduce((t,d)=>t+night(l,d).price,0);
+  const direct=Math.round(subtotal*(+st.directDiscount||0))/100;
+  const code=Math.round((subtotal-direct)*codePct)/100;
+  const total=Math.round((subtotal-direct-code)*100)/100;
+  return {nights:ns.length,subtotal,direct,code,total,deposit:Math.round(total*(+st.depositPct||0))/100,min:night(l,ci).min};
+}
+
+/* stato di una prenotazione, con la scadenza calcolata qui */
+const status=b=>b.status==='hold'&&b.expiresAt&&b.expiresAt<now()?'expired':b.status;
+const kind=b=>b.source==='block'?'block':(b.source==='booking'||b.source==='airbnb')?'portal':status(b)==='hold'?'hold':'confirmed';
+const ST_LABEL={confirmed:'Confermata',hold:'In attesa di acconto',expired:'Acconto non arrivato',cancelled:'Annullata'};
+function chip(b){const s=status(b);if(b.source==='block')return '<span class="chip st-block">Blocco</span>';if(b.source==='booking'||b.source==='airbnb')return `<span class="chip st-portal">${SRC[b.source]}</span>`;return `<span class="chip st-${s}">${ST_LABEL[s]}</span>`}
+
+/* ---------------- stato ---------------- */
+const S={user:null,listings:{},pub:{depositPct:30,holdHours:48,directDiscount:10,siteUrl:''},priv:{iban:'',holder:'',icals:{}},bookings:[],locks:[],codes:{},view:'oggi',month:TODAY.slice(0,7),filter:'next',q:''};
+let DB=null;
+
+/* ---------------- dati di esempio (modalità prova) ---------------- */
+function demoAdapter(){
+  const T=TODAY,h=36e5;
+  const mk=(id,apt,ci,n,status,source,name,extra={})=>({id,apt,checkIn:add(T,ci),checkOut:add(T,ci+n),nights:n,status,source,guests:extra.guests||2,lang:extra.lang||'it',guest:{name,email:extra.email||'',phone:extra.phone||'',notes:extra.notes||''},price:extra.price||{total:0,deposit:0},createdAt:now()-2*864e5,expiresAt:extra.exp||null,depositPaidAt:extra.paid||null});
+  const data={
+    listings:{piccolino:{maxGuests:2,basePrice:70,minNights:2,seasons:[{from:'06-01',to:'09-15',price:105,minNights:3},{from:'07-20',to:'08-25',price:130,minNights:7}]},
+              rosa:{maxGuests:4,basePrice:85,minNights:2,seasons:[{from:'06-01',to:'09-15',price:125,minNights:3},{from:'07-20',to:'08-25',price:155,minNights:7}]},
+              bianco:{maxGuests:4,basePrice:95,minNights:2,seasons:[{from:'06-01',to:'09-15',price:140,minNights:3},{from:'07-20',to:'08-25',price:175,minNights:7}]}},
+    pub:{depositPct:30,holdHours:48,directDiscount:10,siteUrl:'villailpoderino.it'},
+    priv:{iban:'IT60 X054 2811 1010 0000 0123 456',holder:'Intestatario di esempio',icals:{}},
+    codes:{TORNA10:{pct:10,active:true,note:'Ospiti che tornano'},AMICI15:{pct:15,active:false,note:'Amici di famiglia'}},
+    bookings:[
+      mk('d1','rosa',-2,5,'confirmed','site','Anna Bianchi',{phone:'+39 333 123 4567',email:'anna@example.com',price:{total:382.5,deposit:114.75},paid:now()-9*864e5}),
+      mk('d2','bianco',5,4,'hold','site','Thomas Müller',{lang:'de',phone:'+49 151 2345 6789',email:'thomas@example.de',guests:3,price:{total:342,deposit:102.6},exp:now()+30*h}),
+      mk('d3','piccolino',1,3,'confirmed','booking','Ospite Booking.com'),
+      mk('d4','bianco',14,4,'confirmed','airbnb','Ospite Airbnb'),
+      mk('d5','rosa',20,4,'confirmed','block','Manutenzione caldaia'),
+      mk('d6','piccolino',-40,5,'confirmed','phone','Giulia Verdi',{phone:'+39 347 765 4321',price:{total:350,deposit:105},paid:now()-60*864e5}),
+      mk('d7','bianco',-200,7,'confirmed','site','Anna Bianchi',{phone:'+39 333 123 4567',email:'anna@example.com',guests:4,price:{total:980,deposit:294},paid:now()-230*864e5}),
+      mk('d8','rosa',30,3,'cancelled','site','Mark Evans',{lang:'en',phone:'+44 7700 900123',price:{total:229.5,deposit:68.85}}),
+      mk('d9','piccolino',8,2,'hold','site','Luca Neri',{phone:'+39 320 111 2233',price:{total:126,deposit:37.8},exp:now()-2*h})
+    ]};
+  let cbs=[];const emit=()=>cbs.forEach(f=>f(JSON.parse(JSON.stringify(data))));
+  const sleep=()=>new Promise(r=>setTimeout(r,250));
+  return {mode:'demo',
+    onAuth(cb){setTimeout(()=>cb({email:'prova@poderino',uid:'demo'}),0)},
+    async login(){},async logout(){location.reload()},async reset(){},
+    async isAdmin(){return true},
+    watch(cb){cbs.push(cb);emit()},
+    async saveListing(id,v){await sleep();data.listings[id]=v;emit()},
+    async saveSettings(p,q){await sleep();data.pub=p;data.priv=q;emit()},
+    async saveCode(c,v){await sleep();data.codes[c]=v;emit()},
+    async deleteCode(c){await sleep();delete data.codes[c];emit()},
+    async createBooking(b){await sleep();const busy=data.bookings.filter(x=>x.apt===b.apt&&status(x)!=='cancelled'&&status(x)!=='expired').flatMap(x=>nightsOf(x.checkIn,x.checkOut)).filter(d=>d>=b.checkIn&&d<b.checkOut);if(busy.length)throw {occupied:[...new Set(busy)].sort()};data.bookings.push({...b,id:'n'+now(),createdAt:now()});emit()},
+    async confirmBooking(id){await sleep();const b=data.bookings.find(x=>x.id===id);b.status='confirmed';b.expiresAt=null;b.depositPaidAt=now();emit()},
+    async cancelBooking(id){await sleep();const b=data.bookings.find(x=>x.id===id);b.status='cancelled';emit()},
+    async updateBooking(id,p){await sleep();Object.assign(data.bookings.find(x=>x.id===id),p);emit()}
+  };
+}
+
+/* ---------------- Firebase ---------------- */
+async function firebaseAdapter(){
+  const [A,U,F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);
+  const app=A.initializeApp(CONFIG),auth=U.getAuth(app),db=F.getFirestore(app);
+  const ms=v=>v&&typeof v.toMillis==='function'?v.toMillis():(v??null);
+  const norm=(id,d)=>({...d,id,createdAt:ms(d.createdAt),expiresAt:ms(d.expiresAt),depositPaidAt:ms(d.depositPaidAt)});
+  const lockRefs=b=>nightsOf(b.checkIn,b.checkOut).map(d=>F.doc(db,'locks',b.apt+'_'+d));
+  return {mode:'live',
+    onAuth(cb){U.onAuthStateChanged(auth,u=>cb(u?{email:u.email,uid:u.uid}:null))},
+    login:(e,p)=>U.signInWithEmailAndPassword(auth,e,p),
+    logout:()=>U.signOut(auth),
+    reset:e=>U.sendPasswordResetEmail(auth,e),
+    async isAdmin(uid){return (await F.getDoc(F.doc(db,'admins',uid))).exists()},
+    watch(cb){
+      const st={listings:{},pub:{},priv:{},codes:{},bookings:[],locks:[]};const out=()=>cb(st);
+      F.onSnapshot(F.collection(db,'listings'),s=>{st.listings={};s.forEach(d=>st.listings[d.id]=d.data());out()});
+      F.onSnapshot(F.doc(db,'public','settings'),d=>{st.pub=d.data()||{};out()});
+      F.onSnapshot(F.doc(db,'private','settings'),d=>{st.priv=d.data()||{};out()});
+      F.onSnapshot(F.collection(db,'codes'),s=>{st.codes={};s.forEach(d=>st.codes[d.id]=d.data());out()});
+      F.onSnapshot(F.collection(db,'bookings'),s=>{st.bookings=[];s.forEach(d=>st.bookings.push(norm(d.id,d.data())));out()});
+      F.onSnapshot(F.collection(db,'locks'),s=>{st.locks=[];s.forEach(d=>st.locks.push({id:d.id,...d.data(),expiresAt:ms(d.data().expiresAt)}));out()});
+    },
+    saveListing:(id,v)=>F.setDoc(F.doc(db,'listings',id),v),
+    async saveSettings(p,q){const b=F.writeBatch(db);b.set(F.doc(db,'public','settings'),p);b.set(F.doc(db,'private','settings'),q);await b.commit()},
+    saveCode:(c,v)=>F.setDoc(F.doc(db,'codes',c),v),
+    deleteCode:c=>F.deleteDoc(F.doc(db,'codes',c)),
+    /* crea prenotazione + una "notte occupata" per ogni notte, tutto insieme o niente */
+    async createBooking(b){
+      const ref=F.doc(F.collection(db,'bookings'));const refs=lockRefs(b);
+      await F.runTransaction(db,async tx=>{
+        const snaps=await Promise.all(refs.map(r=>tx.get(r)));
+        const busy=snaps.filter(s=>s.exists()&&(!s.data().expiresAt||ms(s.data().expiresAt)>now())).map(s=>s.data().date);
+        if(busy.length)throw {occupied:busy.sort()};
+        const exp=b.expiresAt?F.Timestamp.fromMillis(b.expiresAt):null;
+        tx.set(ref,{...b,createdAt:F.serverTimestamp(),expiresAt:exp});
+        refs.forEach((r,i)=>tx.set(r,{apt:b.apt,date:nightsOf(b.checkIn,b.checkOut)[i],bookingId:ref.id,expiresAt:exp,source:b.source}));
+      });
+    },
+    async confirmBooking(id){const s=await F.getDocs(F.query(F.collection(db,'locks'),F.where('bookingId','==',id)));const w=F.writeBatch(db);w.update(F.doc(db,'bookings',id),{status:'confirmed',expiresAt:null,depositPaidAt:F.serverTimestamp()});s.forEach(d=>w.update(d.ref,{expiresAt:null}));await w.commit()},
+    async cancelBooking(id){const s=await F.getDocs(F.query(F.collection(db,'locks'),F.where('bookingId','==',id)));const w=F.writeBatch(db);w.update(F.doc(db,'bookings',id),{status:'cancelled'});s.forEach(d=>w.delete(d.ref));await w.commit()},
+    updateBooking:(id,p)=>F.updateDoc(F.doc(db,'bookings',id),p)
+  };
+}
+
+/* ---------------- messaggi WhatsApp ---------------- */
+const MSG={
+ it:{dep:(b,q)=>`Ciao ${b.guest.name.split(' ')[0]}, grazie per aver prenotato ${aptName(b.apt)} dal ${fdl(b.checkIn)} al ${fdl(b.checkOut)}. Per confermare ti chiediamo un acconto di ${eur(b.price?.deposit)} entro ${new Date(b.expiresAt||now()).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}, con bonifico a ${q.holder||'…'}, IBAN ${q.iban||'…'}, causale "${aptName(b.apt)} ${fd(b.checkIn)}". A presto, Villa il Poderino`,
+     ok:b=>`Ciao ${b.guest.name.split(' ')[0]}, abbiamo ricevuto l'acconto: la prenotazione di ${aptName(b.apt)} dal ${fdl(b.checkIn)} al ${fdl(b.checkOut)} è confermata. Il check-in è dalle 14:00 alle 18:30. A presto, Villa il Poderino`,
+     back:(b,c,p,site)=>`Ciao ${b.guest.name.split(' ')[0]}, speriamo che il soggiorno al ${aptName(b.apt).replace(/^Il /,'')} ti sia piaciuto! Se vuoi tornare, prenota direttamente${site?' su '+site:' dal nostro sito'} con il codice ${c}: hai il ${p}% di sconto. A presto, Villa il Poderino`},
+ en:{dep:(b,q)=>`Hi ${b.guest.name.split(' ')[0]}, thank you for booking ${aptName(b.apt)} from ${fdl(b.checkIn)} to ${fdl(b.checkOut)}. To confirm, please send a deposit of ${eur(b.price?.deposit)} by ${new Date(b.expiresAt||now()).toLocaleString('en-GB',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} by bank transfer to ${q.holder||'…'}, IBAN ${q.iban||'…'}, reference "${aptName(b.apt)} ${b.checkIn}". See you soon, Villa il Poderino`,
+     ok:b=>`Hi ${b.guest.name.split(' ')[0]}, we have received your deposit: ${aptName(b.apt)} from ${fdl(b.checkIn)} to ${fdl(b.checkOut)} is confirmed. Check-in is from 2pm to 6:30pm. See you soon, Villa il Poderino`,
+     back:(b,c,p,site)=>`Hi ${b.guest.name.split(' ')[0]}, we hope you enjoyed your stay at ${aptName(b.apt)}! If you'd like to come back, book direct${site?' at '+site:' on our website'} with the code ${c} for ${p}% off. Villa il Poderino`},
+ de:{dep:(b,q)=>`Hallo ${b.guest.name.split(' ')[0]}, vielen Dank für Ihre Buchung von ${aptName(b.apt)} vom ${fdl(b.checkIn)} bis ${fdl(b.checkOut)}. Zur Bestätigung bitten wir um eine Anzahlung von ${eur(b.price?.deposit)} bis ${new Date(b.expiresAt||now()).toLocaleString('de-DE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} per Überweisung an ${q.holder||'…'}, IBAN ${q.iban||'…'}, Verwendungszweck "${aptName(b.apt)} ${b.checkIn}". Bis bald, Villa il Poderino`,
+     ok:b=>`Hallo ${b.guest.name.split(' ')[0]}, wir haben Ihre Anzahlung erhalten: ${aptName(b.apt)} vom ${fdl(b.checkIn)} bis ${fdl(b.checkOut)} ist bestätigt. Check-in von 14:00 bis 18:30 Uhr. Bis bald, Villa il Poderino`,
+     back:(b,c,p,site)=>`Hallo ${b.guest.name.split(' ')[0]}, wir hoffen, Ihr Aufenthalt in ${aptName(b.apt)} hat Ihnen gefallen! Wenn Sie wiederkommen möchten, buchen Sie direkt${site?' auf '+site:' auf unserer Website'} mit dem Code ${c}: ${p}% Rabatt. Villa il Poderino`}
+};
+const wa=(phone,text)=>{let p=String(phone||'').replace(/[^\d+]/g,'');if(p.startsWith('+'))p=p.slice(1);else if(p.startsWith('00'))p=p.slice(2);else if(/^3\d{8,9}$/.test(p))p='39'+p;return 'https://wa.me/'+p+'?text='+encodeURIComponent(text)};
+const L=b=>MSG[b.lang]||MSG.it;
+
+/* ---------------- dati derivati ---------------- */
+function stays(){
+  const out=S.bookings.filter(b=>{const s=status(b);return s!=='cancelled'&&s!=='expired'});
+  /* notti importate da Booking/Airbnb (solo nel calendario, senza scheda): raggruppate per prenotazione */
+  const known=new Set(S.bookings.map(b=>b.id));const g={};
+  S.locks.filter(l=>!known.has(l.bookingId)&&(!l.expiresAt||l.expiresAt>now())).forEach(l=>{(g[l.bookingId]=g[l.bookingId]||[]).push(l)});
+  Object.entries(g).forEach(([id,ls])=>{ls.sort((a,b)=>a.date<b.date?-1:1);const s=ls[0].source;out.push({id,apt:ls[0].apt,checkIn:ls[0].date,checkOut:add(ls[ls.length-1].date,1),nights:ls.length,status:'confirmed',source:s==='site'?'booking':s,guest:{name:SRC[s]||'Importata'},imported:true})});
+  return out;
+}
+
+/* ---------------- viste ---------------- */
+function vOggi(){
+  const all=stays(),t=TODAY,tm=add(TODAY,1);
+  const arr=all.filter(b=>b.checkIn===t||b.checkIn===tm).filter(b=>b.source!=='block');
+  const dep=all.filter(b=>b.checkOut===t||b.checkOut===tm).filter(b=>b.source!=='block');
+  const wait=S.bookings.filter(b=>status(b)==='hold').sort((a,b)=>a.expiresAt-b.expiresAt);
+  const late=S.bookings.filter(b=>status(b)==='expired'&&b.checkIn>=t);
+  const next=all.filter(b=>b.checkIn>tm&&b.source!=='block').sort((a,b)=>a.checkIn<b.checkIn?-1:1).slice(0,6);
+  const m=TODAY.slice(0,7),days=dim(m),first=m+'-01',end=add(first,days);
+  const occ=APTS.map(a=>{const n=all.filter(b=>b.apt===a.id).flatMap(b=>nightsOf(b.checkIn,b.checkOut)).filter(d=>d>=first&&d<end).length;return {a,n,p:Math.round(n/days*100)}});
+  const inHouse=all.filter(b=>b.checkIn<=t&&b.checkOut>t&&b.source!=='block').length;
+  const list=(xs,f)=>xs.length?xs.map(b=>row(b,f(b))).join(''):'<p class="empty">Nessuno.</p>';
+  const d=new Date();
+  return `<h2 class="h2">${d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}</h2>
+  <div class="kpi" style="margin-bottom:14px"><div><b>${inHouse}</b><small>appartamenti occupati stanotte</small></div><div><b>${wait.length}</b><small>in attesa di acconto</small></div><div><b>${next.length}</b><small>prossimi arrivi</small></div></div>
+  <div class="grid">
+    <div class="card"><h3>Da fare: acconti</h3>${wait.length?wait.map(b=>row(b,ago(b.expiresAt))).join(''):'<p class="empty">Nessun acconto in sospeso.</p>'}${late.length?`<h3 style="margin-top:14px;color:var(--red)">Acconto non arrivato: date liberate</h3>`+late.map(b=>row(b,'scaduto, date di nuovo libere')).join(''):''}</div>
+    <div class="card"><h3>Arrivi oggi e domani</h3>${list(arr,b=>(b.checkIn===t?'oggi':'domani')+' · '+aptName(b.apt))}</div>
+    <div class="card"><h3>Partenze oggi e domani</h3>${list(dep,b=>(b.checkOut===t?'oggi':'domani')+' · '+aptName(b.apt))}</div>
+    <div class="card"><h3>Prossimi arrivi</h3>${list(next,b=>fd(b.checkIn)+' → '+fd(b.checkOut)+' · '+aptName(b.apt))}</div>
+    <div class="card"><h3>Occupazione di ${MESI[+m.slice(5)-1]}</h3><div class="occ">${occ.map(o=>`<div><div class="l"><span>${o.a.name}</span><span>${o.n} notti · ${o.p}%</span></div><div class="t"><i style="width:${o.p}%"></i></div></div>`).join('')}</div></div>
+  </div>`;
+}
+function row(b,sub){const k=kind(b),col={confirmed:'var(--sea)',hold:'var(--amber)',portal:'var(--portal)',block:'var(--block)'}[k];return `<button class="stay" data-b="${esc(b.id)}"><span class="dot" style="background:${status(b)==='expired'?'var(--red)':col}"></span><b>${esc(b.guest?.name||'')}</b><span class="amt">${b.price?.total?eur(b.price.total):''}</span><small>${esc(sub)}</small></button>`}
+const dim=m=>{const [y,mo]=m.split('-').map(Number);return new Date(Date.UTC(y,mo,0)).getUTCDate()};
+
+function vCal(){
+  const m=S.month,days=dim(m),first=m+'-01',cw=matchMedia('(max-width:600px)').matches?34:40;
+  const [y,mo]=m.split('-').map(Number);
+  const ds=[...Array(days)].map((_,i)=>add(first,i));
+  const head=ds.map(d=>{const wd=parse(d).getUTCDay();return `<div class="${wd===0||wd===6?'we':''} ${d===TODAY?'td':''}"><b>${+d.slice(8)}</b>${GG[wd]}</div>`}).join('');
+  const all=stays();
+  const lanes=APTS.map(a=>{
+    const cells=ds.map(d=>{const wd=parse(d).getUTCDay();return `<button class="c ${wd===0||wd===6?'we':''}" data-new="${a.id}" data-d="${d}" aria-label="${a.name} ${fdl(d)}"></button>`}).join('');
+    const bars=all.filter(b=>b.apt===a.id&&b.checkOut>first&&b.checkIn<add(first,days)).map(b=>{
+      const s=Math.max(diff(first,b.checkIn)+.5,0),e=Math.min(diff(first,b.checkOut)+.5,days),w=(e-s)*cw-3;
+      const k=kind(b);const lab=b.source==='block'?(b.guest?.name||'Blocco'):k==='portal'&&b.imported?SRC[b.source]:(b.guest?.name||'');
+      return `<button class="bk ${k}" style="left:${s*cw+1}px;width:${w}px" data-b="${esc(b.id)}">${esc(lab)}<small>${b.nights} ${b.nights===1?'notte':'notti'}${k==='portal'&&!b.imported?' · '+SRC[b.source]:''}</small></button>`}).join('');
+    return `<div class="nm">${a.short}</div><div class="lane">${cells}${bars}</div>`}).join('');
+  return `<div class="calh"><button class="btn sec sm" id="mPrev" aria-label="Mese precedente">‹</button><div class="m">${MESI[mo-1]} ${y}</div><button class="btn sec sm" id="mNext" aria-label="Mese successivo">›</button><button class="btn sec sm" id="mToday">Oggi</button></div>
+  <div class="legend"><span><i style="background:var(--sea)"></i>Confermata</span><span><i style="background:var(--amber)"></i>In attesa di acconto</span><span><i style="background:var(--portal)"></i>Booking / Airbnb</span><span><i style="background:var(--block)"></i>Blocco</span></div>
+  <div class="tl" style="--cw:${cw}px"><div class="tl-in"><div class="nm hd"></div><div class="days">${head}</div>${lanes}</div></div>
+  <p class="hint">Tocca un giorno libero per aggiungere una prenotazione o bloccare le date. Tocca una barra per aprirla.</p>`;
+}
+
+function vPren(){
+  const F={next:['In arrivo',b=>b.checkOut>=TODAY&&['confirmed','hold'].includes(status(b))],hold:['In attesa di acconto',b=>status(b)==='hold'],past:['Passate',b=>b.checkOut<TODAY&&status(b)==='confirmed'],off:['Annullate o scadute',b=>['cancelled','expired'].includes(status(b))]};
+  const xs=S.bookings.filter(F[S.filter][1]).sort((a,b)=>S.filter==='past'||S.filter==='off'?(a.checkIn<b.checkIn?1:-1):(a.checkIn<b.checkIn?-1:1));
+  return `<h2 class="h2">Prenotazioni</h2><div class="filters">${Object.entries(F).map(([k,[l]])=>`<button data-f="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('')}</div>
+  ${xs.length?xs.map(b=>`<button class="bcard" data-b="${esc(b.id)}"><div><b>${esc(b.guest?.name||'')}</b><div class="d">${aptName(b.apt)} · ${fd(b.checkIn)} → ${fd(b.checkOut)} · ${b.nights} ${b.nights===1?'notte':'notti'}</div></div><div class="amt">${b.price?.total?eur(b.price.total):''}</div><div>${chip(b)}${status(b)==='hold'?` <span class="d">${ago(b.expiresAt)}</span>`:''}</div></button>`).join(''):'<p class="empty">Nessuna prenotazione qui.</p>'}`;
+}
+
+function guests(){
+  const g={};
+  S.bookings.filter(b=>status(b)==='confirmed'&&b.source!=='block'&&b.source!=='booking'&&b.source!=='airbnb').forEach(b=>{
+    const key=(b.guest.email||'').toLowerCase()||String(b.guest.phone||'').replace(/\D/g,'')||b.guest.name.toLowerCase();
+    const x=g[key]=g[key]||{name:b.guest.name,email:b.guest.email,phone:b.guest.phone,lang:b.lang,stays:[],spent:0};
+    x.stays.push(b);x.spent+=b.price?.total||0;x.name=b.guest.name;
+  });
+  return Object.values(g).map(x=>{x.stays.sort((a,b)=>a.checkIn<b.checkIn?1:-1);x.last=x.stays[0];return x}).sort((a,b)=>a.last.checkIn<b.last.checkIn?1:-1);
+}
+function vOsp(){
+  const q=S.q.toLowerCase();const xs=guests().filter(x=>!q||[x.name,x.email,x.phone].join(' ').toLowerCase().includes(q));
+  const code=Object.entries(S.codes).find(([,v])=>v.active);
+  return `<h2 class="h2">Ospiti</h2><p class="sub">Chi ha soggiornato con una prenotazione diretta. Da qui li inviti a tornare${code?` con il codice <b>${esc(code[0])}</b>`:''}.</p>
+  <input class="search" id="q" placeholder="Cerca per nome, email o telefono" value="${esc(S.q)}">
+  ${xs.length?xs.map(x=>{const past=x.last.checkOut<=TODAY;return `<div class="guest"><div class="top"><b>${esc(x.name)}</b><span class="d">${x.stays.length} ${x.stays.length===1?'soggiorno':'soggiorni'} · ${eur(x.spent)}</span></div>
+  <div class="d">Ultimo: ${aptName(x.last.apt)}, ${fd(x.last.checkIn)} ${x.last.checkIn.slice(0,4)}${x.phone?' · '+esc(x.phone):''}${x.email?' · '+esc(x.email):''}</div>
+  <div class="row">${x.phone&&code&&past?`<a class="btn sm" href="${esc(wa(x.phone,L(x.last).back({...x.last,guest:{name:x.name}},code[0],code[1].pct,S.pub.siteUrl)))}">Invita a tornare su WhatsApp</a>`:''}${x.email?`<a class="btn sec sm" href="mailto:${esc(x.email)}">Email</a>`:''}</div></div>`}).join(''):'<p class="empty">Nessun ospite trovato.</p>'}`;
+}
+
+function vImp(){
+  const P=S.pub,Q=S.priv;
+  const lst=APTS.map(a=>{const l=S.listings[a.id]||{};return `<section data-l="${a.id}"><h3>${a.name}</h3><p class="sub">Prezzo per notte. Nelle date di una stagione vale il prezzo della stagione; se due stagioni si sovrappongono vale quella più in basso.</p>
+    <div class="f2"><label>Ospiti massimi<input type="number" min="1" max="10" data-k="maxGuests" value="${esc(l.maxGuests??'')}"></label><label>Prezzo base €<input type="number" min="0" step="1" data-k="basePrice" value="${esc(l.basePrice??'')}"></label><label>Notti minime<input type="number" min="1" data-k="minNights" value="${esc(l.minNights??1)}"></label></div>
+    <div class="seasons">${(l.seasons||[]).map(s=>season(s)).join('')}</div>
+    <div class="row"><button class="btn sec sm" data-addseason>+ Stagione</button><button class="btn sm" data-savel="${a.id}">Salva ${a.short}</button></div><p class="saved" data-ok="${a.id}"></p></section>`}).join('');
+  return `<h2 class="h2">Impostazioni</h2><div class="set">
+  <section><h3>Acconto e sconto</h3><p class="sub">Quanto chiedi di acconto, quanto tempo ha l'ospite per versarlo prima che le date tornino libere, e lo sconto automatico per chi prenota sul sito.</p>
+   <div class="f2"><label>Acconto %<input type="number" min="0" max="100" id="sDep" value="${esc(P.depositPct??30)}"></label><label>Ore per versarlo<input type="number" min="1" max="240" id="sHold" value="${esc(P.holdHours??48)}"></label><label>Sconto sito %<input type="number" min="0" max="50" id="sDisc" value="${esc(P.directDiscount??0)}"></label><label>Indirizzo del sito<input id="sSite" value="${esc(P.siteUrl||'')}" placeholder="villailpoderino.it"></label></div>
+   <h3 style="margin-top:16px;font-size:18px">Dati per il bonifico</h3><p class="sub">Privati: compaiono solo nei messaggi che mandi tu.</p>
+   <div class="f2"><label>Intestatario<input id="sHolder" value="${esc(Q.holder||'')}"></label><label>IBAN<input id="sIban" value="${esc(Q.iban||'')}"></label></div>
+   <h3 style="margin-top:16px;font-size:18px">Calendari di Booking e Airbnb</h3><p class="sub">I link iCal di ogni appartamento. La sincronizzazione automatica li leggerà da qui.</p>
+   <div class="f2">${APTS.map(a=>`<label>${a.short} · Booking<input data-ical="${a.id}.booking" value="${esc(Q.icals?.[a.id]?.booking||'')}" placeholder="https://admin.booking.com/…ics"></label><label>${a.short} · Airbnb<input data-ical="${a.id}.airbnb" value="${esc(Q.icals?.[a.id]?.airbnb||'')}" placeholder="https://www.airbnb.it/calendar/ical/…"></label>`).join('')}</div>
+   <div class="row" style="margin-top:12px"><button class="btn sm" id="sSave">Salva impostazioni</button></div><p class="saved" id="sOk"></p></section>
+  <section><h3>Codici sconto</h3><p class="sub">Da dare agli ospiti per farli tornare. Si sommano allo sconto del sito.</p>
+   <div class="codes">${Object.entries(S.codes).sort().map(([c,v])=>`<div class="code"><div><b>${esc(c)}</b> · ${esc(v.pct)}%<div class="d" style="font-size:14px;color:var(--muted)">${esc(v.note||'')}</div></div><div class="row"><button class="btn sec sm" data-togc="${esc(c)}">${v.active?'Attivo':'Spento'}</button><button class="btn danger sm" data-delc="${esc(c)}" aria-label="Elimina ${esc(c)}">Elimina</button></div></div>`).join('')||'<p class="empty">Nessun codice.</p>'}</div>
+   <div class="f2"><label>Codice<input id="cNew" placeholder="TORNA10" style="text-transform:uppercase"></label><label>Sconto %<input type="number" id="cPct" min="1" max="50" value="10"></label><label>Nota<input id="cNote" placeholder="Ospiti che tornano"></label></div>
+   <div class="row" style="margin-top:12px"><button class="btn sm" id="cAdd">Aggiungi codice</button></div><p class="ferr" id="cErr"></p></section>
+  ${lst}</div>`;
+}
+const season=s=>`<div class="season"><label>Dal (gg-mm)<input data-s="from" placeholder="01-06" value="${esc(s.from?s.from.split('-').reverse().join('-'):'')}"></label><label>Al (gg-mm)<input data-s="to" placeholder="15-09" value="${esc(s.to?s.to.split('-').reverse().join('-'):'')}"></label><label>€ / notte<input type="number" data-s="price" value="${esc(s.price??'')}"></label><label>Notti min<input type="number" data-s="minNights" value="${esc(s.minNights??'')}"></label><button class="x" data-dels aria-label="Togli stagione">×</button></div>`;
+
+/* ---------------- schede ---------------- */
+function openSheet(html){$('sheetIn').innerHTML=html;$('sheet').classList.remove('hide');$('sheetIn').querySelector('input,button')?.focus()}
+function closeSheet(){$('sheet').classList.add('hide')}
+function sheetBooking(id){
+  const b=stays().concat(S.bookings).find(x=>x.id===id);if(!b)return;const s=status(b);
+  if(b.imported){openSheet(`<div class="hd"><h2>${SRC[b.source]}</h2><button class="x" data-close aria-label="Chiudi">×</button></div><dl class="kv"><dt>Appartamento</dt><dd>${aptName(b.apt)}</dd><dt>Date</dt><dd>${fdl(b.checkIn)} → ${fdl(b.checkOut)}</dd><dt>Notti</dt><dd>${b.nights}</dd></dl><p class="hint">Importata in automatico dal calendario di ${SRC[b.source]}. I dettagli dell'ospite sono su ${SRC[b.source]}.</p>`);return}
+  const m=L(b),isDirect=!['booking','airbnb','block'].includes(b.source);
+  openSheet(`<div class="hd"><div><h2>${esc(b.guest.name)}</h2><div style="margin-top:6px">${chip(b)}</div></div><button class="x" data-close aria-label="Chiudi">×</button></div>
+  <dl class="kv"><dt>Appartamento</dt><dd>${aptName(b.apt)}</dd><dt>Date</dt><dd>${fdl(b.checkIn)} → ${fdl(b.checkOut)}</dd><dt>Notti</dt><dd>${b.nights}</dd>${isDirect?`<dt>Ospiti</dt><dd>${b.guests||''}</dd><dt>Totale</dt><dd>${eur(b.price?.total)}</dd><dt>Acconto</dt><dd>${eur(b.price?.deposit)}${b.depositPaidAt?' · ricevuto il '+new Date(b.depositPaidAt).toLocaleDateString('it-IT'):''}</dd>${b.price?.code?`<dt>Codice</dt><dd>${esc(b.price.code)}</dd>`:''}<dt>Telefono</dt><dd>${esc(b.guest.phone||'—')}</dd><dt>Email</dt><dd>${esc(b.guest.email||'—')}</dd>`:''}<dt>Origine</dt><dd>${SRC[b.source]||b.source}</dd>${s==='hold'?`<dt>Scadenza</dt><dd>${ago(b.expiresAt)}</dd>`:''}${b.guest.notes?`<dt>Note</dt><dd>${esc(b.guest.notes)}</dd>`:''}</dl>
+  <div class="actions">
+   ${s==='hold'?`<button class="btn ok" data-confirm="${esc(b.id)}">Acconto ricevuto: conferma</button>${b.guest.phone?`<a class="btn sec" href="${esc(wa(b.guest.phone,m.dep(b,S.priv)))}">Chiedi l'acconto su WhatsApp</a>`:''}`:''}
+   ${s==='confirmed'&&isDirect&&b.guest.phone&&b.checkIn>=TODAY?`<a class="btn sec" href="${esc(wa(b.guest.phone,m.ok(b)))}">Manda conferma su WhatsApp</a>`:''}
+   ${b.guest.email?`<a class="btn sec" href="mailto:${esc(b.guest.email)}">Scrivi un'email</a>`:''}
+   ${['hold','confirmed'].includes(s)?`<button class="btn danger" data-cancel="${esc(b.id)}">${b.source==='block'?'Togli il blocco':'Annulla la prenotazione'}</button>`:''}
+   <p class="ferr" id="shErr"></p></div>`);
+}
+function sheetNew(apt='piccolino',ci=TODAY){
+  const co=add(ci,3);
+  openSheet(`<div class="hd"><h2>Nuova</h2><button class="x" data-close aria-label="Chiudi">×</button></div>
+  <form id="nf" class="formgrid" novalidate>
+   <label class="full">Tipo<select id="nSrc"><option value="phone">Prenotazione diretta (telefono, WhatsApp)</option><option value="booking">Arrivata da Booking.com</option><option value="airbnb">Arrivata da Airbnb</option><option value="block">Blocco date (chiuso, lavori, famiglia)</option></select></label>
+   <label class="full">Appartamento<select id="nApt">${APTS.map(a=>`<option value="${a.id}" ${a.id===apt?'selected':''}>${a.name}</option>`).join('')}</select></label>
+   <label>Arrivo<input type="date" id="nIn" value="${ci}"></label><label>Partenza<input type="date" id="nOut" value="${co}"></label>
+   <label class="full g" id="nNameL">Nome ospite<input id="nName" autocomplete="off"></label>
+   <label class="g">Telefono<input id="nPhone" type="tel"></label><label class="g">Email<input id="nEmail" type="email"></label>
+   <label class="g">Ospiti<input type="number" id="nGuests" min="1" max="8" value="2"></label><label class="g">Lingua<select id="nLang"><option value="it">Italiano</option><option value="en">English</option><option value="de">Deutsch</option></select></label>
+   <label class="g">Totale €<input type="number" id="nTot" step="0.01"></label><label class="g">Acconto €<input type="number" id="nDep" step="0.01"></label>
+   <div class="quote full g" id="nQuote"></div>
+   <label class="full">Note<input id="nNotes"></label>
+   <button class="btn full" type="submit" id="nSave">Salva</button><p class="ferr full" id="nErr" role="alert"></p>
+  </form>`);
+  const upd=()=>{const src=$('nSrc').value,blk=src==='block';document.querySelectorAll('#nf .g').forEach(e=>e.classList.toggle('hide',blk&&e.id!=='nNameL'));$('nNameL').firstChild.textContent=blk?'Motivo':'Nome ospite';
+    const a=$('nApt').value,i=$('nIn').value,o=$('nOut').value;if(i&&o&&i<o&&src==='phone'){const q=quote(a,i,o);$('nQuote').innerHTML=`Prezzo da listino: <b>${eur(q.subtotal)}</b> per ${q.nights} notti${q.min>q.nights?` · <span style="color:var(--red)">minimo ${q.min} notti in quel periodo</span>`:''}`;if(!$('nTot').dataset.touched){$('nTot').value=q.subtotal;$('nDep').value=Math.round(q.subtotal*(+S.pub.depositPct||0))/100}}else $('nQuote').innerHTML=src==='phone'?'':'Totale e acconto facoltativi: i soldi li gestisce il portale.'};
+  ['nSrc','nApt','nIn','nOut'].forEach(i=>$(i).addEventListener('input',upd));$('nTot').addEventListener('input',e=>e.target.dataset.touched=1);upd();
+  $('nf').addEventListener('submit',async e=>{e.preventDefault();const err=$('nErr'),src=$('nSrc').value,i=$('nIn').value,o=$('nOut').value,name=$('nName').value.trim();
+    if(!i||!o||i>=o){err.textContent='Controlla le date: la partenza deve essere dopo l\'arrivo.';return}
+    if(!name){err.textContent=src==='block'?'Scrivi un motivo, anche breve.':'Scrivi il nome dell\'ospite.';return}
+    const b={apt:$('nApt').value,checkIn:i,checkOut:o,nights:diff(i,o),guests:+$('nGuests').value||2,lang:$('nLang').value,source:src,status:'confirmed',expiresAt:null,
+      guest:{name,phone:$('nPhone').value.trim(),email:$('nEmail').value.trim(),notes:$('nNotes').value.trim()},price:{total:+$('nTot').value||0,deposit:+$('nDep').value||0}};
+    $('nSave').disabled=true;err.textContent='';
+    try{await DB.createBooking(b);closeSheet()}catch(x){err.textContent=x&&x.occupied?'Date già occupate: '+x.occupied.map(fd).join(', ')+'.':'Non sono riuscito a salvare. Riprova tra poco.';$('nSave').disabled=false}
+  });
+}
+
+/* ---------------- render ed eventi ---------------- */
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.view?'page':'false'));
+  $('view').innerHTML={oggi:vOggi,cal:vCal,pren:vPren,osp:vOsp,imp:vImp}[S.view]();
+  if(S.view==='cal'){const tl=document.querySelector('.tl');const i=S.month===TODAY.slice(0,7)?+TODAY.slice(8)-3:0;if(tl&&i>0)tl.scrollLeft=i*parseInt(getComputedStyle(tl).getPropertyValue('--cw'))}
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){S.view=b.dataset.v;render();$('main').scrollTop=0}});
+$('bNew').onclick=()=>sheetNew();
+$('bOut').onclick=()=>DB.logout();
+$('sheet').addEventListener('click',async e=>{
+  if(e.target===$('sheet')||e.target.closest('[data-close]'))return closeSheet();
+  const c=e.target.closest('[data-confirm]'),x=e.target.closest('[data-cancel]');
+  try{
+    if(c){c.disabled=true;await DB.confirmBooking(c.dataset.confirm);sheetBooking(c.dataset.confirm)}
+    if(x){if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Tocca di nuovo per confermare';return}x.disabled=true;await DB.cancelBooking(x.dataset.cancel);closeSheet()}
+  }catch(er){const p=$('shErr');if(p)p.textContent='Non sono riuscito a salvare. Riprova tra poco.'}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').classList.contains('hide'))closeSheet()});
+$('view').addEventListener('click',async e=>{
+  const t=e.target;let b;
+  if((b=t.closest('[data-b]')))return sheetBooking(b.dataset.b);
+  if((b=t.closest('[data-new]')))return sheetNew(b.dataset.new,b.dataset.d);
+  if(t.closest('#mPrev')||t.closest('#mNext')){const [y,m]=S.month.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+(t.closest('#mPrev')?-1:1),1));S.month=iso(d).slice(0,7);return render()}
+  if(t.closest('#mToday')){S.month=TODAY.slice(0,7);return render()}
+  if((b=t.closest('[data-f]'))){S.filter=b.dataset.f;return render()}
+  if(t.closest('[data-addseason]')){t.closest('section').querySelector('.seasons').insertAdjacentHTML('beforeend',season({}));return}
+  if(t.closest('[data-dels]')){t.closest('.season').remove();return}
+  if((b=t.closest('[data-savel]'))){const sec=b.closest('section'),id=b.dataset.savel;const v={};sec.querySelectorAll('.f2 [data-k]').forEach(i=>v[i.dataset.k]=+i.value||0);
+    const dm=s=>{const m=String(s).trim().match(/^(\d{1,2})[-/.](\d{1,2})$/);return m?pad(m[2])+'-'+pad(m[1]):''};
+    v.seasons=[...sec.querySelectorAll('.season')].map(r=>{const g=k=>r.querySelector(`[data-s="${k}"]`).value;return {from:dm(g('from')),to:dm(g('to')),price:+g('price')||0,minNights:+g('minNights')||v.minNights||1}}).filter(s=>s.from&&s.to&&s.price);
+    b.disabled=true;try{await DB.saveListing(id,v);document.querySelector(`[data-ok="${id}"]`).textContent='Salvato.'}catch(er){document.querySelector(`[data-ok="${id}"]`).textContent='Non salvato, riprova.'}b.disabled=false;return}
+  if(t.closest('#sSave')){const icals={};document.querySelectorAll('[data-ical]').forEach(i=>{const [a,k]=i.dataset.ical.split('.');(icals[a]=icals[a]||{})[k]=i.value.trim()});
+    const p={depositPct:+$('sDep').value||0,holdHours:Math.max(1,+$('sHold').value||48),directDiscount:+$('sDisc').value||0,siteUrl:$('sSite').value.trim()};
+    const q={holder:$('sHolder').value.trim(),iban:$('sIban').value.trim(),icals};
+    try{await DB.saveSettings(p,q);$('sOk').textContent='Salvato.'}catch(er){$('sOk').textContent='Non salvato, riprova.'}return}
+  if(t.closest('#cAdd')){const c=$('cNew').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),p=+$('cPct').value;if(!c||!(p>0&&p<=50)){$('cErr').textContent='Scrivi un codice (lettere e numeri) e uno sconto tra 1 e 50.';return}await DB.saveCode(c,{pct:p,active:true,note:$('cNote').value.trim()});return}
+  if((b=t.closest('[data-togc]'))){const c=b.dataset.togc;await DB.saveCode(c,{...S.codes[c],active:!S.codes[c].active});return}
+  if((b=t.closest('[data-delc]'))){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicura?';return}await DB.deleteCode(b.dataset.delc);return}
+});
+$('view').addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(p,p)}});
+
+/* ---------------- login ---------------- */
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';try{await DB.login($('le').value.trim(),$('lp').value)}catch(x){$('lerr').textContent='Email o password non corrette.'}});
+$('lreset').onclick=async()=>{const em=$('le').value.trim();if(!em){$('lerr').textContent='Scrivi prima la tua email.';return}try{await DB.reset(em);$('lerr').textContent='Ti ho mandato un\'email per reimpostare la password.'}catch(x){$('lerr').textContent='Non riesco a mandare l\'email. Controlla l\'indirizzo.'}};
+
+/* ---------------- avvio ---------------- */
+async function start(){
+  const wantDemo=new URLSearchParams(location.search).has('prova');
+  if(!wantDemo){try{DB=await Promise.race([firebaseAdapter(),new Promise((_,r)=>setTimeout(()=>r('timeout'),6000))])}catch(e){DB=null}}
+  if(!DB){DB=demoAdapter();$('demo').classList.remove('hide')}
+  let watching=false;
+  DB.onAuth(async u=>{
+    if(!u){S.user=null;$('app').classList.add('hide');$('login').classList.remove('hide');return}
+    if(!(await DB.isAdmin(u.uid).catch(()=>false))){$('lerr').textContent='Questo account non è abilitato al gestionale.';await DB.logout();return}
+    S.user=u;$('login').classList.add('hide');$('app').classList.remove('hide');
+    if(!watching){watching=true;DB.watch(st=>{S.listings=st.listings||{};S.pub={depositPct:30,holdHours:48,directDiscount:0,...st.pub};S.priv={icals:{},...st.priv};S.codes=st.codes||{};S.bookings=st.bookings||[];S.locks=st.locks||[];if($('sheet').classList.contains('hide')&&!document.activeElement?.matches?.('input,select'))render()})}
+    render();
+  });
+  setInterval(()=>{if(S.user&&$('sheet').classList.contains('hide')&&!document.activeElement?.matches?.('input,select'))render()},60000);
+}
+start();
+</script>
+</body>
+</html>

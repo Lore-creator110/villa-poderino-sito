@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Villa il Poderino</title>
+<meta name="description" content="Tre appartamenti tra gli ulivi a Marina di Campo, Isola d'Elba. Prenota diretto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a family holiday home, calm, sunlit, personal
+   IDEA a day at the villa told by its own photographs, walked through room by room
+   PICTURE the real photos, full-bleed, moved by scroll: hero zoom, door you walk through, a day in four light changes
+   COLOUR white walls, olive ink, Elba sea blue as the one strong colour, terracotta only for small marks
+   TYPE Marcellus (carved Roman capitals) + Figtree
+   LAYOUT full-bleed photo bands; apartments slide sideways on desktop, stack on phone */
+:root{--bg:#ffffff;--ink:#1f2a1f;--muted:#5d6658;--line:#e4e2da;--soft:#f3f2ed;--sea:#1d5c86;--sea2:#164a6d;--olive:#5b6b3a;--terra:#c0673f;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
+#sc{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body{color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.btn{font:600 16px Figtree,sans-serif;min-height:46px;padding:0 22px;border-radius:99px;border:0;background:var(--sea);color:#fff;display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--sea2)}
+.btn.light{background:#fff;color:var(--ink)}
+.btn.light:hover{background:#eef3f6}
+.btn.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+/* header */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px);color:#fff;transition:background .3s,color .3s}
+.top.solid{background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 1px 0 var(--line);backdrop-filter:blur(8px)}
+.brand{font:400 22px Marcellus,serif;text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:22px;align-items:center}
+.nav a{text-decoration:none;font-weight:600;font-size:15px}
+.lang{display:flex;gap:2px;border-radius:99px;box-shadow:inset 0 0 0 1.5px currentColor;padding:3px}
+.lang button{font:700 13px Figtree,sans-serif;border:0;background:none;color:inherit;min-width:36px;min-height:32px;border-radius:99px;cursor:pointer}
+.lang button[aria-pressed=true]{background:currentColor}
+.lang button[aria-pressed=true] span{color:var(--bg);mix-blend-mode:normal}
+.top:not(.solid) .lang button[aria-pressed=true] span{color:var(--ink)}
+@media(max-width:820px){.nav a{display:none}}
+/* hero */
+.hero{position:relative;height:100svh;min-height:560px;margin-top:-70px;overflow:hidden;color:#fff;display:grid;align-items:end}
+.hero .ph{position:absolute;inset:0}
+.hero .ph img{width:100%;height:100%;object-fit:cover;transform-origin:50% 60%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,25,15,.45),rgba(15,25,15,0) 30%,rgba(15,25,15,0) 50%,rgba(15,25,15,.65))}
+.hero .in{position:relative;z-index:2;padding:0 max(5vw,16px) clamp(32px,7vh,72px);max-width:1240px;margin:0 auto;width:100%}
+.hero h1{font-size:clamp(52px,10vw,132px);line-height:.95}
+.hero h1 .ch{display:inline-block}
+.hero p{font-size:clamp(17px,2vw,21px);max-width:34ch;margin:14px 0 22px;font-weight:500}
+.hero .row{display:flex;flex-wrap:wrap;gap:12px}
+/* intro words */
+.intro{padding:clamp(64px,12vw,160px) 0}
+.intro p{font:400 clamp(28px,4.2vw,52px)/1.2 Marcellus,serif;margin:0;max-width:22ch}
+.intro .w{transition:none}
+.intro .meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px;color:var(--muted);font-weight:600}
+/* apartments */
+.apts-h{padding-bottom:28px}
+.apts-h h2,.sec h2{font-size:clamp(36px,5vw,60px)}
+.apts-h p{color:var(--muted);max-width:56ch;margin:10px 0 0}
+.hz{overflow:hidden}
+.track{display:flex;gap:24px;padding:0 max(5vw,16px) 40px;width:max-content}
+.apt{width:min(78vw,1000px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:end}
+.apt .cover{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:var(--soft)}
+.apt .cover img{width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
+.apt .tx{padding-bottom:8px}
+.apt .n{font:400 14px Figtree;color:var(--muted);font-weight:700}
+.apt h3{font-size:clamp(38px,4.5vw,58px);margin:6px 0 10px}
+.apt p{margin:0 0 14px;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.facts span{font-size:14px;font-weight:600;padding:4px 12px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.apt .strip{display:flex;gap:8px;margin-top:16px}
+.apt .strip img{width:31%;aspect-ratio:1;object-fit:cover;border-radius:4px;cursor:pointer}
+@media(max-width:899px){.track{flex-direction:column;width:auto;gap:56px}.apt{width:auto;grid-template-columns:1fr;gap:16px}}
+/* door */
+.door{position:relative;height:100svh;overflow:hidden;background:#111;color:#fff}
+.door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.door .a{transform-origin:39% 53%;z-index:2}
+.door .cap{position:absolute;z-index:3;left:max(5vw,16px);bottom:clamp(28px,7vh,64px);max-width:520px;text-shadow:0 2px 20px rgba(0,0,0,.45)}
+.door h2{font-size:clamp(40px,6vw,76px)}
+.door p{font-size:19px;margin:8px 0 0;font-weight:500}
+/* day */
+.day{position:relative;height:100svh;overflow:hidden;background:#0d1410;color:#fff}
+.day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.day .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 35%,transparent 55%,rgba(0,0,0,.6));z-index:5}
+.day .hd{position:absolute;z-index:6;top:clamp(80px,12vh,120px);left:max(5vw,16px);right:max(5vw,16px);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.day h2{font-size:clamp(32px,4.5vw,56px);max-width:14ch}
+.clock{font:700 clamp(40px,7vw,88px)/1 Figtree,sans-serif;font-variant-numeric:tabular-nums}
+.day .caps{position:absolute;z-index:6;left:max(5vw,16px);bottom:clamp(28px,7vh,64px);font:400 clamp(24px,3vw,36px)/1.15 Marcellus,serif}
+.day .caps span{display:block}
+.day .bar{position:absolute;z-index:6;left:0;bottom:0;height:4px;background:#fff;width:0}
+/* services */
+.sec{padding:clamp(64px,10vw,130px) 0}
+.svc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px);align-items:start}
+.svc ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.svc li{padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;font-weight:600}
+.svc li svg{flex:none;width:26px;height:26px;stroke:var(--sea);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.times{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.times div{background:var(--soft);border-radius:8px;padding:12px 16px}
+.times b{display:block;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.times small{color:var(--muted);font-weight:600;font-size:14px}
+.photo-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.photo-pair img{aspect-ratio:1;object-fit:cover;border-radius:6px}
+@media(max-width:820px){.svc{grid-template-columns:1fr}}
+@media(max-width:480px){.svc ul{grid-template-columns:1fr}}
+/* location */
+.loc{background:var(--sea);color:#fff}
+.loc .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.loc p{color:#d6e5ef;margin:14px 0 22px;max-width:52ch}
+.dist{list-style:none;margin:0;padding:0}
+.dist li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.22);font-weight:600}
+.dist li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:820px){.loc .g{grid-template-columns:1fr}}
+/* booking */
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.book .why{list-style:none;margin:22px 0 0;padding:0}
+.book .why li{padding:10px 0 10px 30px;position:relative}
+.book .why li::before{content:"";position:absolute;left:4px;top:19px;width:10px;height:10px;border-radius:50%;background:var(--terra)}
+form{background:var(--soft);border-radius:12px;padding:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:grid;gap:5px;font-size:14px;font-weight:700}
+input,select{font:16px Figtree,sans-serif;min-height:46px;padding:8px 12px;border:1.5px solid #d3d1c8;border-radius:8px;background:#fff;color:var(--ink);width:100%}
+form .full{grid-column:1/-1}
+.out{grid-column:1/-1;font-weight:600;min-height:1.6em;margin:0}
+.note{font-size:14px;color:var(--muted);margin:0;grid-column:1/-1}
+@media(max-width:820px){.book{grid-template-columns:1fr}}
+@media(max-width:420px){form{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(12,16,12,.96);display:none;grid-template-rows:auto 1fr auto;color:#fff}
+.lb.on{display:grid}
+.lb .hd{display:flex;justify-content:space-between;align-items:center;padding:12px max(4vw,12px);gap:12px}
+.lb .hd b{font:400 24px Marcellus,serif}
+.lb .sl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lb .sl::-webkit-scrollbar{display:none}
+.lb figure{flex:0 0 100%;scroll-snap-align:center;margin:0;display:grid;place-items:center;padding:0 max(4vw,12px)}
+.lb figure img{max-height:calc(100svh - 150px);width:auto;max-width:100%;object-fit:contain;border-radius:4px}
+.lb .ft{display:flex;justify-content:center;align-items:center;gap:16px;padding:12px}
+.lb .sq{width:46px;padding:0;justify-content:center;font-size:22px}
+.lb .cnt{font-variant-numeric:tabular-nums;font-weight:600;min-width:5ch;text-align:center}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="sc"><div id="ct">
+<header class="top" id="top">
+  <a class="brand" href="#home" data-go="home">Villa il Poderino</a>
+  <nav class="nav">
+    <a href="#appartamenti" data-go="appartamenti" data-t="nav_apts">Appartamenti</a>
+    <a href="#villa" data-go="villa" data-t="nav_villa">La villa</a>
+    <a href="#dove" data-go="dove" data-t="nav_loc">Dove siamo</a>
+    <a href="#prenota" data-go="prenota" data-t="nav_book">Prenota</a>
+    <div class="lang" role="group" aria-label="Lingua"><button data-l="it"><span>IT</span></button><button data-l="en"><span>EN</span></button><button data-l="de"><span>DE</span></button></div>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <div class="ph"><img src="img/01.webp" alt="La villa tra gli ulivi con il portico e il prato" id="heroImg" fetchpriority="high"></div>
+  <div class="in">
+    <h1 id="heroT">Villa il Poderino</h1>
+    <p data-t="hero_sub">Tre appartamenti tra gli ulivi, a due chilometri dal mare di Marina di Campo.</p>
+    <div class="row">
+      <a class="btn light" href="#appartamenti" data-go="appartamenti" data-t="hero_cta">Scegli il tuo appartamento</a>
+      <a class="btn line" href="#prenota" data-go="prenota" data-t="hero_cta2">Prenota diretto</a>
+    </div>
+  </div>
+</section>
+
+<section class="intro" id="villa">
+  <div class="wrap">
+    <p id="introP" data-t="intro">Un giardino, il silenzio della campagna elbana e il mare a pochi minuti in bicicletta. Le biciclette le trovi qui, il parcheggio anche.</p>
+    <div class="meta"><span data-t="m1">Isola d'Elba · Marina di Campo</span><span data-t="m2">8,5 su Booking.com · 31 recensioni</span></div>
+  </div>
+</section>
+
+<section id="appartamenti">
+  <div class="wrap apts-h">
+    <h2 data-t="apts_h">Tre case, ognuna con il suo carattere</h2>
+    <p data-t="apts_p">Indipendenti, ognuna con il suo spazio all'aperto. Scegli quella che fa per te e guarda tutte le foto.</p>
+  </div>
+  <div class="hz" id="hz"><div class="track" id="track"></div></div>
+</section>
+
+<section class="door" id="door">
+  <img class="b" src="img/23.webp" alt="La veranda del Bianco con il tavolo e il giardino">
+  <img class="a" src="img/31.webp" alt="La porta del Bianco aperta sul giardino" id="doorA">
+  <div class="cap"><h2 data-t="door_h">Apri la porta</h2><p data-t="door_p">Ogni appartamento ha il suo spazio all'aperto.</p></div>
+</section>
+
+<section class="day" id="day">
+  <img src="img/25.webp" alt="Colazione con frutta e cornetti" data-h="7.5">
+  <img src="img/40.webp" alt="Il tavolo sotto il pergolato del Rosa" data-h="13">
+  <img src="img/22.webp" alt="Un bicchiere di vino in veranda" data-h="19.5">
+  <img src="img/20.webp" alt="Una lampada accesa la sera" data-h="22">
+  <div class="shade"></div>
+  <div class="hd"><h2 data-t="day_h">Una giornata al Poderino</h2><div class="clock" id="clock" aria-hidden="true">07:30</div></div>
+  <div class="caps" id="caps"><span data-t="d1">Colazione sotto il portico</span><span data-t="d2">Pranzo all'ombra del pergolato</span><span data-t="d3">Un bicchiere in veranda</span><span data-t="d4">Le luci della sera</span></div>
+  <div class="bar" id="bar"></div>
+</section>
+
+<section class="sec">
+  <div class="wrap svc">
+    <div>
+      <h2 data-t="svc_h">Tutto quello che serve</h2>
+      <div class="times">
+        <div><small>Check-in</small><b>14:00–18:30</b></div>
+        <div><small>Check-out</small><b>07:00–09:30</b></div>
+      </div>
+      <div class="photo-pair"><img src="img/t/17.webp" alt="Il gazebo in giardino" loading="lazy"><img src="img/t/06.webp" alt="Il giardino visto dal pergolato" loading="lazy"></div>
+    </div>
+    <ul id="svc"></ul>
+  </div>
+</section>
+
+<section class="sec loc" id="dove">
+  <div class="wrap g">
+    <div>
+      <h2 data-t="loc_h">Dove siamo</h2>
+      <p data-t="loc_p">In località Alzi, una frazione tranquilla nel verde vicino a Marina di Campo. In paese e al mare si arriva anche in bicicletta, da una stradina che evita la strada principale.</p>
+      <a class="btn light" href="https://www.google.com/maps/search/?api=1&query=Via+del+Lecceto+134%2Fd+Marina+di+Campo" data-t="loc_btn">Apri in Google Maps</a>
+      <p style="margin-top:16px;font-size:15px">Loc. Alzi, Via del Lecceto 134/d · 57034 Marina di Campo (LI)</p>
+    </div>
+    <ul class="dist" id="dist"></ul>
+  </div>
+</section>
+
+<section class="sec" id="prenota">
+  <div class="wrap book">
+    <div>
+      <h2 data-t="book_h">Prenota diretto con noi</h2>
+      <ul class="why"><li data-t="w1">Sul sito paghi meno che sui portali di prenotazione.</li><li data-t="w2">Parli direttamente con la famiglia che ti accoglie.</li><li data-t="w3">Disponibilità aggiornata in tempo reale per tutti e tre gli appartamenti.</li></ul>
+    </div>
+    <form id="f" novalidate>
+      <label><span data-t="f_arr">Arrivo</span><input type="date" id="f-arr"></label>
+      <label><span data-t="f_dep">Partenza</span><input type="date" id="f-dep"></label>
+      <label><span data-t="f_g">Ospiti</span><select id="f-g"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+      <label><span data-t="f_apt">Appartamento</span><select id="f-apt"></select></label>
+      <button class="btn full" type="submit" data-t="f_btn">Verifica disponibilità</button>
+      <p class="out" id="f-out" role="status"></p>
+      <p class="note" data-t="f_note">Bozza: il calendario e la prenotazione si collegano al gestionale nella prossima versione.</p>
+    </form>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>Villa il Poderino · Loc. Alzi, Marina di Campo (LI) · CIN IT049003C2JY88APQ9</span><a href="https://lore-creator110.github.io/villa-il-poderino/" data-t="guide">Guida per gli ospiti</a></div></footer>
+</div></div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto">
+  <div class="hd"><b id="lbT"></b><button class="btn light" id="lbX" data-t="close">Chiudi</button></div>
+  <div class="sl" id="lbS"></div>
+  <div class="ft"><button class="btn line sq" id="lbP" aria-label="Precedente">‹</button><span class="cnt" id="lbC"></span><button class="btn line sq" id="lbN" aria-label="Successiva">›</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+const APTS=[
+ {id:'piccolino',name:'Il Piccolino',cover:'11',photos:['11','10','09','12','13','14','15','16'],
+  t:{it:['Raccolto e luminoso, tutto bianco e azzurro. Una camera matrimoniale e un bagno nuovo: il rifugio giusto per due.','2 ospiti','1 camera'],
+     en:['Compact and bright, all white and blue. One double bedroom and a new bathroom: the right hideaway for two.','2 guests','1 bedroom'],
+     de:['Klein und hell, ganz in Weiß und Blau. Ein Doppelzimmer und ein neues Bad: der richtige Rückzugsort für zwei.','2 Gäste','1 Schlafzimmer']}},
+ {id:'rosa',name:'Il Rosa',cover:'41',photos:['41','42','06','40','47','49','46','50','48','51','07','27','44','43','26','39'],
+  t:{it:['Travi in legno, un soppalco con la scala in ferro e un pergolato tutto suo, con la doccia all\'aperto.','Soppalco','Pergolato privato'],
+     en:['Wooden beams, a mezzanine reached by an iron staircase and a pergola all to itself, with an outdoor shower.','Mezzanine','Private pergola'],
+     de:['Holzbalken, eine Galerie mit eiserner Treppe und eine eigene Pergola mit Außendusche.','Galerie','Eigene Pergola']}},
+ {id:'bianco',name:'Il Bianco',cover:'02',photos:['02','04','03','05','30','34','36','37','38','31','35','21','23','22','18','33','17'],
+  t:{it:['Archi, muri in pietra a vista e il portico sul giardino. Due camere matrimoniali: il più spazioso, per famiglie e amici.','4 ospiti','2 camere'],
+     en:['Arches, exposed stone walls and a porch onto the garden. Two double bedrooms: the most spacious, made for families and friends.','4 guests','2 bedrooms'],
+     de:['Bögen, Natursteinwände und eine Veranda zum Garten. Zwei Doppelzimmer: die geräumigste Wohnung, ideal für Familien und Freunde.','4 Gäste','2 Schlafzimmer']}}
+];
+const ICON={bike:'<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9l-1.5-3H6M15 9l-3 8"/>',car:'<path d="M4 16V12l2-5h12l2 5v4M4 16h16M4 16v2M20 16v2"/><circle cx="8" cy="13" r="1"/><circle cx="16" cy="13" r="1"/>',wifi:'<path d="M3 9a13 13 0 0118 0M6 12.5a8.5 8.5 0 0112 0M9 16a4 4 0 016 0"/><circle cx="12" cy="19" r=".8"/>',snow:'<path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/>',cup:'<path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5zM16 10h2a2 2 0 010 4h-2M8 3v3M11 3v3"/>',leaf:'<path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15zM5 19l7-7"/>',paw:'<circle cx="7" cy="10" r="1.6"/><circle cx="17" cy="10" r="1.6"/><circle cx="10" cy="6" r="1.6"/><circle cx="14" cy="6" r="1.6"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 1.5C10 19 8 19 8 17z"/>',shower:'<path d="M5 20V8a4 4 0 018 0M10 11h6M11 14v1M13 14v2M15 14v1M12 17v1M14 17v1"/>'};
+const SVC=[['bike','s1'],['car','s2'],['wifi','s3'],['snow','s4'],['cup','s5'],['leaf','s6'],['shower','s7'],['paw','s8']];
+const DIST=[['x1','2 km'],['x2','4 km'],['x3','15 km'],['x4','18 km']];
+const T={
+it:{nav_apts:'Appartamenti',nav_villa:'La villa',nav_loc:'Dove siamo',nav_book:'Prenota',hero_sub:'Tre appartamenti tra gli ulivi, a due chilometri dal mare di Marina di Campo.',hero_cta:'Scegli il tuo appartamento',hero_cta2:'Prenota diretto',intro:'Un giardino, il silenzio della campagna elbana e il mare a pochi minuti in bicicletta. Le biciclette le trovi qui, il parcheggio anche.',m1:"Isola d'Elba · Marina di Campo",m2:'8,5 su Booking.com · 31 recensioni',apts_h:'Tre case, ognuna con il suo carattere',apts_p:"Indipendenti, ognuna con il suo spazio all'aperto. Scegli quella che fa per te e guarda tutte le foto.",photos:'Guarda le foto',book:'Prenota',door_h:'Apri la porta',door_p:"Ogni appartamento ha il suo spazio all'aperto.",day_h:'Una giornata al Poderino',d1:'Colazione sotto il portico',d2:"Pranzo all'ombra del pergolato",d3:'Un bicchiere in veranda',d4:'Le luci della sera',svc_h:'Tutto quello che serve',s1:'Biciclette gratuite',s2:'Parcheggio privato gratuito',s3:'WiFi gratuito',s4:'Aria condizionata',s5:'Cucina con macchina del caffè',s6:'Giardino e patio',s7:'Doccia esterna',s8:'Animali su richiesta',loc_h:'Dove siamo',loc_p:'In località Alzi, una frazione tranquilla nel verde vicino a Marina di Campo. In paese e al mare si arriva anche in bicicletta, da una stradina che evita la strada principale.',loc_btn:'Apri in Google Maps',x1:'Spiaggia di Marina di Campo',x2:"Aeroporto dell'Elba",x3:'Villa di San Martino',x4:'Cabinovia del Monte Capanne',book_h:'Prenota diretto con noi',w1:'Sul sito paghi meno che sui portali di prenotazione.',w2:'Parli direttamente con la famiglia che ti accoglie.',w3:'Disponibilità aggiornata in tempo reale per tutti e tre gli appartamenti.',f_arr:'Arrivo',f_dep:'Partenza',f_g:'Ospiti',f_apt:'Appartamento',f_btn:'Verifica disponibilità',f_note:'Bozza: il calendario e la prenotazione si collegano al gestionale nella prossima versione.',f_err:'Scegli arrivo e partenza.',f_err2:"La partenza deve essere dopo l'arrivo.",f_ok:(n,a)=>`${n} ${n===1?'notte':'notti'} al ${a}. A breve qui vedrai prezzo e disponibilità.`,any:'Qualsiasi',guide:'Guida per gli ospiti',close:'Chiudi'},
+en:{nav_apts:'Apartments',nav_villa:'The villa',nav_loc:'Location',nav_book:'Book',hero_sub:'Three apartments among the olive trees, two kilometres from the sea at Marina di Campo.',hero_cta:'Choose your apartment',hero_cta2:'Book direct',intro:'A garden, the quiet of the Elban countryside and the sea a few minutes away by bike. The bikes are here, and so is your parking space.',m1:'Isle of Elba · Marina di Campo',m2:'8.5 on Booking.com · 31 reviews',apts_h:'Three homes, each with its own character',apts_p:'Independent, each with its own outdoor space. Pick the one for you and browse all the photos.',photos:'See the photos',book:'Book',door_h:'Open the door',door_p:'Every apartment has its own outdoor space.',day_h:'A day at Il Poderino',d1:'Breakfast under the porch',d2:'Lunch in the shade of the pergola',d3:'A glass on the veranda',d4:'Evening lights',svc_h:'Everything you need',s1:'Free bikes',s2:'Free private parking',s3:'Free WiFi',s4:'Air conditioning',s5:'Kitchen with coffee machine',s6:'Garden and patio',s7:'Outdoor shower',s8:'Pets on request',loc_h:'Location',loc_p:'In Alzi, a quiet green hamlet near Marina di Campo. You can cycle into town and to the beach on a lane that avoids the main road.',loc_btn:'Open in Google Maps',x1:'Marina di Campo beach',x2:'Elba airport',x3:'Villa San Martino',x4:'Monte Capanne cable car',book_h:'Book direct with us',w1:'Our website is cheaper than the booking portals.',w2:'You deal directly with the family hosting you.',w3:'Live availability for all three apartments.',f_arr:'Arrival',f_dep:'Departure',f_g:'Guests',f_apt:'Apartment',f_btn:'Check availability',f_note:'Draft: calendar and booking connect to the management system in the next version.',f_err:'Choose arrival and departure.',f_err2:'Departure must be after arrival.',f_ok:(n,a)=>`${n} ${n===1?'night':'nights'} at ${a}. Price and availability will show here soon.`,any:'Any',guide:'Guest guide',close:'Close'},
+de:{nav_apts:'Wohnungen',nav_villa:'Die Villa',nav_loc:'Lage',nav_book:'Buchen',hero_sub:'Drei Ferienwohnungen zwischen Olivenbäumen, zwei Kilometer vom Meer in Marina di Campo.',hero_cta:'Wohnung wählen',hero_cta2:'Direkt buchen',intro:'Ein Garten, die Ruhe der elbanischen Landschaft und das Meer wenige Fahrradminuten entfernt. Die Fahrräder stehen bereit, der Parkplatz auch.',m1:'Insel Elba · Marina di Campo',m2:'8,5 auf Booking.com · 31 Bewertungen',apts_h:'Drei Wohnungen, jede mit eigenem Charakter',apts_p:'Unabhängig, jede mit eigenem Platz im Freien. Wählen Sie Ihre Wohnung und sehen Sie alle Fotos.',photos:'Fotos ansehen',book:'Buchen',door_h:'Tür auf',door_p:'Jede Wohnung hat ihren eigenen Platz im Freien.',day_h:'Ein Tag im Poderino',d1:'Frühstück unter dem Portikus',d2:'Mittagessen im Schatten der Pergola',d3:'Ein Glas auf der Veranda',d4:'Abendlicht',svc_h:'Alles, was Sie brauchen',s1:'Kostenlose Fahrräder',s2:'Kostenloser Privatparkplatz',s3:'Kostenloses WLAN',s4:'Klimaanlage',s5:'Küche mit Kaffeemaschine',s6:'Garten und Terrasse',s7:'Außendusche',s8:'Haustiere auf Anfrage',loc_h:'Lage',loc_p:'In Alzi, einem ruhigen, grünen Ortsteil bei Marina di Campo. Ins Dorf und zum Strand kommt man auch mit dem Rad, über einen Weg abseits der Hauptstraße.',loc_btn:'In Google Maps öffnen',x1:'Strand von Marina di Campo',x2:'Flughafen Elba',x3:'Villa San Martino',x4:'Seilbahn Monte Capanne',book_h:'Direkt bei uns buchen',w1:'Auf unserer Website zahlen Sie weniger als über Buchungsportale.',w2:'Sie sprechen direkt mit der Familie, die Sie empfängt.',w3:'Verfügbarkeit aller drei Wohnungen in Echtzeit.',f_arr:'Anreise',f_dep:'Abreise',f_g:'Gäste',f_apt:'Wohnung',f_btn:'Verfügbarkeit prüfen',f_note:'Entwurf: Kalender und Buchung werden in der nächsten Version mit der Verwaltung verbunden.',f_err:'Bitte An- und Abreise wählen.',f_err2:'Die Abreise muss nach der Anreise liegen.',f_ok:(n,a)=>`${n} ${n===1?'Nacht':'Nächte'} in ${a}. Preis und Verfügbarkeit erscheinen bald hier.`,any:'Egal',guide:'Gästeinfo',close:'Schließen'}
+};
+const $=id=>document.getElementById(id);
+const sc=$('sc');
+let L='it';
+try{const s=localStorage.getItem('pod-lang');if(s&&T[s])L=s;else{const n=(navigator.language||'it').slice(0,2);if(T[n])L=n}}catch(e){}
+
+function renderApts(){
+  $('track').innerHTML=APTS.map((a,i)=>{const t=a.t[L];return `<article class="apt" id="apt-${a.id}"><div class="cover"><img src="img/${a.cover}.webp" alt="${a.name}" loading="lazy"></div><div class="tx"><div class="n">${String(i+1).padStart(2,'0')} / 03</div><h3>${a.name}</h3><div class="facts"><span>${t[1]}</span><span>${t[2]}</span></div><p>${t[0]}</p><div class="row" style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" data-gal="${i}">${T[L].photos} (${a.photos.length})</button><button class="btn line" data-pick="${i}">${T[L].book}</button></div><div class="strip">${a.photos.slice(1,4).map((p,k)=>`<img src="img/t/${p}.webp" alt="${a.name}, foto ${k+2}" loading="lazy" data-gal="${i}" data-at="${k+1}">`).join('')}</div></div></article>`}).join('');
+}
+function apply(){
+  document.documentElement.lang=L;
+  document.querySelectorAll('[data-t]').forEach(el=>{const v=T[L][el.dataset.t];if(typeof v==='string')el.textContent=v});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+  $('svc').innerHTML=SVC.map(([ic,k])=>`<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[ic]}</svg>${T[L][k]}</li>`).join('');
+  $('dist').innerHTML=DIST.map(([k,v])=>`<li><span>${T[L][k]}</span><b>${v}</b></li>`).join('');
+  $('f-apt').innerHTML=APTS.map(a=>`<option>${a.name}</option>`).join('')+`<option>${T[L].any}</option>`;
+  renderApts();splitIntro();
+  if(window.ScrollTrigger)ScrollTrigger.refresh();
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('pod-lang',L)}catch(e){}apply();setupMotion()});
+
+/* intro words for the scrubbed reveal */
+function splitIntro(){const p=$('introP');p.innerHTML=p.textContent.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ')}
+
+/* in-page navigation inside the scroller */
+let lenis=null;
+function goTo(id){const el=$(id);if(!el)return;if(lenis)lenis.scrollTo(el,{offset:id==='home'?0:-60});else el.scrollIntoView({behavior:'smooth'})}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();goTo(g.dataset.go)}
+  const gl=e.target.closest('[data-gal]');if(gl)openLB(+gl.dataset.gal,+(gl.dataset.at||0));
+  const pk=e.target.closest('[data-pick]');if(pk){$('f-apt').selectedIndex=+pk.dataset.pick;goTo('prenota')}
+});
+sc.addEventListener('scroll',()=>{$('top').classList.toggle('solid',sc.scrollTop>window.innerHeight*.6)},{passive:true});
+
+/* lightbox */
+let lbA=0;
+function openLB(i,at){lbA=i;const a=APTS[i];$('lbT').textContent=a.name;$('lbS').innerHTML=a.photos.map((p,k)=>`<figure><img src="img/${p}.webp" alt="${a.name}, foto ${k+1}" loading="lazy"></figure>`).join('');$('lb').classList.add('on');if(lenis)lenis.stop();requestAnimationFrame(()=>{$('lbS').scrollLeft=at*$('lbS').clientWidth;cnt()});$('lbX').focus()}
+function closeLB(){$('lb').classList.remove('on');if(lenis)lenis.start()}
+function cnt(){const s=$('lbS'),k=Math.round(s.scrollLeft/s.clientWidth);$('lbC').textContent=`${k+1} / ${APTS[lbA].photos.length}`}
+function step(d){const s=$('lbS');s.scrollTo({left:(Math.round(s.scrollLeft/s.clientWidth)+d)*s.clientWidth,behavior:'smooth'})}
+$('lbS').addEventListener('scroll',cnt,{passive:true});$('lbX').onclick=closeLB;$('lbP').onclick=()=>step(-1);$('lbN').onclick=()=>step(1);
+addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')closeLB();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+
+/* booking draft */
+$('f').addEventListener('submit',e=>{e.preventDefault();const a=$('f-arr').value,d=$('f-dep').value,o=$('f-out');
+  if(!a||!d){o.textContent=T[L].f_err;return}const n=Math.round((new Date(d)-new Date(a))/864e5);if(n<1){o.textContent=T[L].f_err2;return}
+  const ap=$('f-apt').value;o.textContent=T[L].f_ok(n,ap===T[L].any?'Poderino':ap.replace(/^Il /,''))});
+
+/* motion */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G=window.gsap,ST=window.ScrollTrigger;
+let mm=null;
+const hh=h=>{const m=Math.round(h*60/5)*5;return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function setupMotion(){
+  if(!G||!ST||reduce)return;
+  if(mm)mm.revert();
+  mm=G.matchMedia();
+  mm.add({desk:'(min-width:900px)',mob:'(max-width:899px)'},ctx=>{
+    const {desk}=ctx.conditions;
+    /* hero: letters rise, photo drifts */
+    const h=$('heroT');h.innerHTML=[...'Villa il Poderino'].map(c=>c===' '?' ':`<span class="ch">${c}</span>`).join('');
+    G.from('#heroT .ch',{yPercent:110,opacity:0,stagger:.035,duration:.9,ease:'power3.out',delay:.15});
+    G.to('#heroImg',{scale:1.18,yPercent:8,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+    /* intro words light up */
+    G.fromTo('#introP .w',{opacity:.18},{opacity:1,stagger:.08,ease:'none',scrollTrigger:{trigger:'#introP',start:'top 80%',end:'bottom 45%',scrub:true}});
+    /* apartments: sideways on desktop, gentle zoom on phone (created in page order so pins add up) */
+    const tr=$('track');
+    if(desk){
+      const len=()=>tr.scrollWidth-window.innerWidth;
+      G.timeline({scrollTrigger:{trigger:'#hz',start:'top 12%',end:()=>'+='+len(),scrub:true,pin:true,invalidateOnRefresh:true}})
+        .to(tr,{x:()=>-len(),ease:'none'},0)
+        .to('.apt .cover img',{scale:1,ease:'none'},0);
+    }else{
+      document.querySelectorAll('.apt .cover img').forEach(im=>G.to(im,{scale:1,ease:'none',scrollTrigger:{trigger:im,start:'top bottom',end:'bottom top',scrub:true}}));
+    }
+    /* door: walk through */
+    const dt=G.timeline({scrollTrigger:{trigger:'#door',start:'top top',end:'+=160%',scrub:true,pin:true}});
+    dt.fromTo('#doorA',{scale:1},{scale:5.5,ease:'power2.in',duration:1}).to('#doorA',{opacity:0,duration:.25},'-=.25').from('#door .cap',{opacity:0,y:30,duration:.3},'-=.15');
+    /* day: four photos, a clock */
+    const imgs=[...document.querySelectorAll('#day img')],caps=[...document.querySelectorAll('#caps span')];
+    G.set(imgs.slice(1),{opacity:0});G.set(caps.slice(1),{opacity:0,y:20});
+    const tl=G.timeline({scrollTrigger:{trigger:'#day',start:'top top',end:'+=300%',scrub:true,pin:true,onUpdate:s=>{$('clock').textContent=hh(7.5+s.progress*14.5);$('bar').style.width=(s.progress*100)+'%'}}});
+    imgs.forEach((im,k)=>{tl.fromTo(im,{scale:1.12},{scale:1,duration:1,ease:'none'},k);if(k>0){tl.to(im,{opacity:1,duration:.35},k-.2);tl.to(caps[k-1],{opacity:0,y:-20,duration:.2},k-.2);tl.to(caps[k],{opacity:1,y:0,duration:.25},k-.05)}});
+    return ()=>{h.textContent='Villa il Poderino'};
+  });
+  ST.refresh();
+}
+
+apply();
+if(G&&ST){
+  G.registerPlugin(ST);
+  ST.defaults({scroller:sc});
+  if(window.Lenis&&!reduce){
+    lenis=new Lenis({wrapper:sc,content:$('ct'),lerp:.1,smoothWheel:true});
+    lenis.on('scroll',ST.update);window.__lenis=lenis;
+    G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0);
+  }
+  setupMotion();
+  addEventListener('load',()=>ST.refresh());
+}
+}
+</script>
+</body>
+</html>
