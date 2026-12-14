@@ -128,7 +128,7 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 28px}
 .season .x{min-height:44px;border:0;background:var(--soft);border-radius:8px;cursor:pointer;font-size:18px}
 @media(max-width:560px){.season{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}.season label:nth-child(3){grid-column:1}}
 .codes{display:grid;gap:8px;margin-bottom:12px}
-.code{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--soft);border-radius:10px}
+.code{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--soft);border-radius:10px}
 .code b{font-family:ui-monospace,monospace;font-size:16px}
 .saved{color:var(--ok);font-weight:600;font-size:14px;min-height:1.4em;margin:8px 0 0}
 /* sheet */
@@ -226,7 +226,7 @@ const ST_LABEL={confirmed:'Confermata',hold:'In attesa di acconto',expired:'Acco
 function chip(b){const s=status(b);if(b.source==='block')return '<span class="chip st-block">Blocco</span>';if(b.source==='booking'||b.source==='airbnb')return `<span class="chip st-portal">${SRC[b.source]}</span>`;return `<span class="chip st-${s}">${ST_LABEL[s]}</span>`}
 
 /* ---------------- stato ---------------- */
-const S={user:null,listings:{},pub:{depositPct:30,holdHours:48,directDiscount:10,siteUrl:''},priv:{iban:'',holder:'',icals:{}},bookings:[],locks:[],codes:{},view:'oggi',month:TODAY.slice(0,7),filter:'next',q:''};
+const S={user:null,listings:{},pub:{depositPct:30,holdHours:48,directDiscount:10,siteUrl:''},priv:{iban:'',holder:'',icals:{}},bookings:[],locks:[],codes:{},sync:null,view:'oggi',month:TODAY.slice(0,7),filter:'next',q:''};
 let DB=null;
 
 /* ---------------- dati di esempio (modalità prova) ---------------- */
@@ -240,6 +240,7 @@ function demoAdapter(){
     pub:{depositPct:30,holdHours:48,directDiscount:10,siteUrl:'villailpoderino.it'},
     priv:{iban:'IT60 X054 2811 1010 0000 0123 456',holder:'Intestatario di esempio',icals:{}},
     codes:{TORNA10:{pct:10,active:true,note:'Ospiti che tornano'},AMICI15:{pct:15,active:false,note:'Amici di famiglia'}},
+    sync:{lastRun:now()-12*6e4,sources:{'piccolino.booking':{ok:true,events:3},'bianco.airbnb':{ok:true,events:1},'rosa.booking':{ok:false,error:'404 Not Found'}},conflicts:[],exports:{piccolino:'https://lore-creator110.github.io/villa-poderino-sito/cal/piccolino-esempio.ics',rosa:'https://lore-creator110.github.io/villa-poderino-sito/cal/rosa-esempio.ics',bianco:'https://lore-creator110.github.io/villa-poderino-sito/cal/bianco-esempio.ics'}},
     bookings:[
       mk('d1','rosa',-2,5,'confirmed','site','Anna Bianchi',{phone:'+39 333 123 4567',email:'anna@example.com',price:{total:382.5,deposit:114.75},paid:now()-9*864e5}),
       mk('d2','bianco',5,4,'hold','site','Thomas Müller',{lang:'de',phone:'+49 151 2345 6789',email:'thomas@example.de',guests:3,price:{total:342,deposit:102.6},exp:now()+30*h}),
@@ -288,6 +289,7 @@ async function firebaseAdapter(){
       F.onSnapshot(F.doc(db,'public','settings'),d=>{st.pub=d.data()||{};out()});
       F.onSnapshot(F.doc(db,'private','settings'),d=>{st.priv=d.data()||{};out()});
       F.onSnapshot(F.collection(db,'codes'),s=>{st.codes={};s.forEach(d=>st.codes[d.id]=d.data());out()});
+      F.onSnapshot(F.doc(db,'private','sync'),d=>{const x=d.data();st.sync=x?{...x,lastRun:ms(x.lastRun)}:null;out()});
       F.onSnapshot(F.collection(db,'bookings'),s=>{st.bookings=[];s.forEach(d=>st.bookings.push(norm(d.id,d.data())));out()});
       F.onSnapshot(F.collection(db,'locks'),s=>{st.locks=[];s.forEach(d=>st.locks.push({id:d.id,...d.data(),expiresAt:ms(d.data().expiresAt)}));out()});
     },
@@ -351,7 +353,8 @@ function vOggi(){
   const inHouse=all.filter(b=>b.checkIn<=t&&b.checkOut>t&&b.source!=='block').length;
   const list=(xs,f)=>xs.length?xs.map(b=>row(b,f(b))).join(''):'<p class="empty">Nessuno.</p>';
   const d=new Date();
-  return `<h2 class="h2">${d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}</h2>
+  const warn=syncWarn();
+  return `<h2 class="h2">${d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}</h2>${warn}
   <div class="kpi" style="margin-bottom:14px"><div><b>${inHouse}</b><small>appartamenti occupati stanotte</small></div><div><b>${wait.length}</b><small>in attesa di acconto</small></div><div><b>${next.length}</b><small>prossimi arrivi</small></div></div>
   <div class="grid">
     <div class="card"><h3>Da fare: acconti</h3>${wait.length?wait.map(b=>row(b,ago(b.expiresAt))).join(''):'<p class="empty">Nessun acconto in sospeso.</p>'}${late.length?`<h3 style="margin-top:14px;color:var(--red)">Acconto non arrivato: date liberate</h3>`+late.map(b=>row(b,'scaduto, date di nuovo libere')).join(''):''}</div>
@@ -360,6 +363,25 @@ function vOggi(){
     <div class="card"><h3>Prossimi arrivi</h3>${list(next,b=>fd(b.checkIn)+' → '+fd(b.checkOut)+' · '+aptName(b.apt))}</div>
     <div class="card"><h3>Occupazione di ${MESI[+m.slice(5)-1]}</h3><div class="occ">${occ.map(o=>`<div><div class="l"><span>${o.a.name}</span><span>${o.n} notti · ${o.p}%</span></div><div class="t"><i style="width:${o.p}%"></i></div></div>`).join('')}</div></div>
   </div>`;
+}
+function syncWarn(){
+  const y=S.sync,has=Object.values(S.priv.icals||{}).some(v=>v&&(v.booking||v.airbnb));
+  if(!has)return '';
+  const out=[];
+  if(!y||!y.lastRun||now()-y.lastRun>2*36e5)out.push('La sincronizzazione con Booking e Airbnb non gira da più di due ore: le date dei portali potrebbero non essere aggiornate.');
+  const bad=y?Object.entries(y.sources||{}).filter(([,v])=>!v.ok):[];
+  if(bad.length)out.push('Calendario non letto: '+bad.map(([k])=>{const [a,src]=k.split('.');return aptName(a)+' su '+SRC[src]}).join(', ')+'. Controlla il link in Impostazioni.');
+  const g={};(y&&y.conflicts||[]).forEach(c=>{const k=c.apt+c.source+c.from;g[k]=c});
+  Object.values(g).forEach(c=>out.push(`Possibile doppia prenotazione: ${aptName(c.apt)}, ${SRC[c.source]} ha una prenotazione dal ${fd(c.from)} al ${fd(c.to)} sopra una vostra. Controlla subito.`));
+  return out.length?`<div class="card" style="border-color:var(--red);margin-bottom:14px"><h3 style="color:var(--red)">Da controllare</h3>${out.map(t=>`<p style="margin:0 0 8px">${esc(t)}</p>`).join('')}</div>`:'';
+}
+function vSync(){
+  const y=S.sync;const when=y&&y.lastRun?new Date(y.lastRun).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):null;
+  const src=y?Object.entries(y.sources||{}).sort():[];
+  return `<section><h3>Sincronizzazione</h3><p class="sub">Ogni 30 minuti il sito legge i calendari di Booking e Airbnb e pubblica il vostro. ${when?'Ultimo giro: <b>'+esc(when)+'</b>.':'Non ha ancora girato.'}</p>
+   ${src.length?`<div class="codes">${src.map(([k,v])=>{const [a,s]=k.split('.');return `<div class="code"><div>${aptName(a)} · ${SRC[s]}</div><div>${v.ok?`<span class="chip st-confirmed">Letto${v.events!=null?' · '+v.events+(v.events===1?' prenotazione':' prenotazioni'):''}</span>`:`<span class="chip st-expired">Errore</span> <span style="font-size:13px;color:var(--muted)">${esc(v.error||'')}</span>`}</div></div>`}).join('')}</div>`:''}
+   <h3 style="margin-top:16px;font-size:18px">Link da dare a Booking e Airbnb</h3><p class="sub">Su Booking (Extranet › Tariffe e disponibilità › Sincronizza calendari) e su Airbnb (Calendario › Disponibilità › Collega calendari) scegli "Importa calendario" e incolla il link dell'appartamento giusto.</p>
+   ${APTS.map(a=>{const u=y&&y.exports&&y.exports[a.id];return `<label>${a.name}<span style="display:flex;gap:8px"><input readonly value="${esc(u||'Compare dopo il primo giro')}"><button class="btn sec sm" data-copy="${esc(u||'')}" ${u?'':'disabled'}>Copia</button></span></label>`}).join('<div style="height:10px"></div>')}</section>`;
 }
 function row(b,sub){const k=kind(b),col={confirmed:'var(--sea)',hold:'var(--amber)',portal:'var(--portal)',block:'var(--block)'}[k];return `<button class="stay" data-b="${esc(b.id)}"><span class="dot" style="background:${status(b)==='expired'?'var(--red)':col}"></span><b>${esc(b.guest?.name||'')}</b><span class="amt">${b.price?.total?eur(b.price.total):''}</span><small>${esc(sub)}</small></button>`}
 const dim=m=>{const [y,mo]=m.split('-').map(Number);return new Date(Date.UTC(y,mo,0)).getUTCDate()};
@@ -423,6 +445,7 @@ function vImp(){
    <h3 style="margin-top:16px;font-size:18px">Calendari di Booking e Airbnb</h3><p class="sub">I link iCal di ogni appartamento. La sincronizzazione automatica li leggerà da qui.</p>
    <div class="f2">${APTS.map(a=>`<label>${a.short} · Booking<input data-ical="${a.id}.booking" value="${esc(Q.icals?.[a.id]?.booking||'')}" placeholder="https://admin.booking.com/…ics"></label><label>${a.short} · Airbnb<input data-ical="${a.id}.airbnb" value="${esc(Q.icals?.[a.id]?.airbnb||'')}" placeholder="https://www.airbnb.it/calendar/ical/…"></label>`).join('')}</div>
    <div class="row" style="margin-top:12px"><button class="btn sm" id="sSave">Salva impostazioni</button></div><p class="saved" id="sOk"></p></section>
+  ${vSync()}
   <section><h3>Codici sconto</h3><p class="sub">Da dare agli ospiti per farli tornare. Si sommano allo sconto del sito.</p>
    <div class="codes">${Object.entries(S.codes).sort().map(([c,v])=>`<div class="code"><div><b>${esc(c)}</b> · ${esc(v.pct)}%<div class="d" style="font-size:14px;color:var(--muted)">${esc(v.note||'')}</div></div><div class="row"><button class="btn sec sm" data-togc="${esc(c)}">${v.active?'Attivo':'Spento'}</button><button class="btn danger sm" data-delc="${esc(c)}" aria-label="Elimina ${esc(c)}">Elimina</button></div></div>`).join('')||'<p class="empty">Nessun codice.</p>'}</div>
    <div class="f2"><label>Codice<input id="cNew" placeholder="TORNA10" style="text-transform:uppercase"></label><label>Sconto %<input type="number" id="cPct" min="1" max="50" value="10"></label><label>Nota<input id="cNote" placeholder="Ospiti che tornano"></label></div>
@@ -510,6 +533,7 @@ $('view').addEventListener('click',async e=>{
     const p={depositPct:+$('sDep').value||0,holdHours:Math.max(1,+$('sHold').value||48),directDiscount:+$('sDisc').value||0,siteUrl:$('sSite').value.trim()};
     const q={holder:$('sHolder').value.trim(),iban:$('sIban').value.trim(),icals};
     try{await DB.saveSettings(p,q);$('sOk').textContent='Salvato.'}catch(er){$('sOk').textContent='Non salvato, riprova.'}return}
+  if((b=t.closest('[data-copy]'))){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copiato'}catch(er){b.previousElementSibling.select()}return}
   if(t.closest('#cAdd')){const c=$('cNew').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),p=+$('cPct').value;if(!c||!(p>0&&p<=50)){$('cErr').textContent='Scrivi un codice (lettere e numeri) e uno sconto tra 1 e 50.';return}await DB.saveCode(c,{pct:p,active:true,note:$('cNote').value.trim()});return}
   if((b=t.closest('[data-togc]'))){const c=b.dataset.togc;await DB.saveCode(c,{...S.codes[c],active:!S.codes[c].active});return}
   if((b=t.closest('[data-delc]'))){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicura?';return}await DB.deleteCode(b.dataset.delc);return}
@@ -530,7 +554,7 @@ async function start(){
     if(!u){S.user=null;$('app').classList.add('hide');$('login').classList.remove('hide');return}
     if(!(await DB.isAdmin(u.uid).catch(()=>false))){$('lerr').textContent='Questo account non è abilitato al gestionale.';await DB.logout();return}
     S.user=u;$('login').classList.add('hide');$('app').classList.remove('hide');
-    if(!watching){watching=true;DB.watch(st=>{S.listings=st.listings||{};S.pub={depositPct:30,holdHours:48,directDiscount:0,...st.pub};S.priv={icals:{},...st.priv};S.codes=st.codes||{};S.bookings=st.bookings||[];S.locks=st.locks||[];if($('sheet').classList.contains('hide')&&!document.activeElement?.matches?.('input,select'))render()})}
+    if(!watching){watching=true;DB.watch(st=>{S.listings=st.listings||{};S.pub={depositPct:30,holdHours:48,directDiscount:0,...st.pub};S.priv={icals:{},...st.priv};S.codes=st.codes||{};S.sync=st.sync||null;S.bookings=st.bookings||[];S.locks=st.locks||[];if($('sheet').classList.contains('hide')&&!document.activeElement?.matches?.('input,select'))render()})}
     render();
   });
   setInterval(()=>{if(S.user&&$('sheet').classList.contains('hide')&&!document.activeElement?.matches?.('input,select'))render()},60000);
