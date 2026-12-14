@@ -127,6 +127,43 @@ form .full{grid-column:1/-1}
 .note{font-size:14px;color:var(--muted);margin:0;grid-column:1/-1}
 @media(max-width:820px){.book{grid-template-columns:1fr}}
 @media(max-width:420px){form{grid-template-columns:1fr}}
+.bk{background:var(--soft);border-radius:14px;padding:clamp(16px,3vw,24px);display:grid;gap:16px}
+.bk .apts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bk .apts3 button{min-height:46px;border-radius:10px;border:1.5px solid #d3d1c8;background:#fff;font:600 15px Figtree,sans-serif;cursor:pointer;color:var(--ink)}
+.bk .apts3 button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.cal{background:#fff;border-radius:12px;padding:12px}
+.cal .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cal .mh b{font:400 22px Marcellus,serif;text-transform:capitalize}
+.cal .mh button{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:20px;cursor:pointer;color:var(--ink)}
+.cal .mh button:disabled{opacity:.3;cursor:default}
+.cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.cal .wd{font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
+.cal .d{aspect-ratio:1;min-height:38px;border:0;background:none;border-radius:8px;font:600 15px Figtree,sans-serif;cursor:pointer;color:var(--ink);font-variant-numeric:tabular-nums}
+.cal .d:hover:not(:disabled){background:#e6eff5}
+.cal .d:disabled{color:#c3c2bb;cursor:default}
+.cal .d.occ{color:#b9b8b0;text-decoration:line-through}
+.cal .d.occ.co{color:var(--ink);text-decoration:none;cursor:pointer}
+.cal .d.in{background:#dbe8f1;border-radius:0}
+.cal .d.s,.cal .d.e{background:var(--sea);color:#fff}
+.cal .d.s{border-radius:8px 0 0 8px}.cal .d.e{border-radius:0 8px 8px 0}.cal .d.s.e{border-radius:8px}
+.cal .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px;font-weight:600}
+.cal .leg s{color:#b9b8b0}
+.bk .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bk .code{display:flex;gap:8px}.bk .code input{text-transform:uppercase}
+.sum{background:#fff;border-radius:12px;padding:14px 16px;display:grid;gap:6px;font-size:15px}
+.sum .l{display:flex;justify-content:space-between;gap:12px}
+.sum .l b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum .tot{border-top:1px solid var(--line);padding-top:8px;margin-top:4px;font-size:18px;font-weight:700}
+.sum .dis{color:var(--olive)}
+.sum .muted{color:var(--muted);font-size:14px}
+.bk .msg{margin:0;font-weight:600;min-height:1.4em}
+.bk .msg.err{color:#b4432c}
+.bk .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px}
+.bk .chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
+.bk .done{background:#fff;border-radius:12px;padding:20px;display:grid;gap:10px}
+.bk .done h3{font-size:30px}
+.bk .btn{justify-content:center}
+@media(max-width:420px){.bk .two{grid-template-columns:1fr}}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
 /* lightbox */
@@ -233,15 +270,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       <h2 data-t="book_h">Prenota diretto con noi</h2>
       <ul class="why"><li data-t="w1">Sul sito paghi meno che sui portali di prenotazione.</li><li data-t="w2">Parli direttamente con la famiglia che ti accoglie.</li><li data-t="w3">Disponibilità aggiornata in tempo reale per tutti e tre gli appartamenti.</li></ul>
     </div>
-    <form id="f" novalidate>
-      <label><span data-t="f_arr">Arrivo</span><input type="date" id="f-arr"></label>
-      <label><span data-t="f_dep">Partenza</span><input type="date" id="f-dep"></label>
-      <label><span data-t="f_g">Ospiti</span><select id="f-g"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-      <label><span data-t="f_apt">Appartamento</span><select id="f-apt"></select></label>
-      <button class="btn full" type="submit" data-t="f_btn">Verifica disponibilità</button>
-      <p class="out" id="f-out" role="status"></p>
-      <p class="note" data-t="f_note">Bozza: il calendario e la prenotazione si collegano al gestionale nella prossima versione.</p>
-    </form>
+    <div id="bk" class="bk" aria-live="polite"></div>
   </div>
 </section>
 
@@ -295,8 +324,8 @@ function apply(){
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
   $('svc').innerHTML=SVC.map(([ic,k])=>`<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[ic]}</svg>${T[L][k]}</li>`).join('');
   $('dist').innerHTML=DIST.map(([k,v])=>`<li><span>${T[L][k]}</span><b>${v}</b></li>`).join('');
-  $('f-apt').innerHTML=APTS.map(a=>`<option>${a.name}</option>`).join('')+`<option>${T[L].any}</option>`;
   renderApts();splitIntro();
+  window.PODLANG=L;dispatchEvent(new CustomEvent('podlang',{detail:L}));
   if(window.ScrollTrigger)ScrollTrigger.refresh();
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('pod-lang',L)}catch(e){}apply();setupMotion()});
@@ -310,7 +339,7 @@ function goTo(id){const el=$(id);if(!el)return;if(lenis)lenis.scrollTo(el,{offse
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();goTo(g.dataset.go)}
   const gl=e.target.closest('[data-gal]');if(gl)openLB(+gl.dataset.gal,+(gl.dataset.at||0));
-  const pk=e.target.closest('[data-pick]');if(pk){$('f-apt').selectedIndex=+pk.dataset.pick;goTo('prenota')}
+  const pk=e.target.closest('[data-pick]');if(pk){dispatchEvent(new CustomEvent('podpick',{detail:APTS[+pk.dataset.pick].id}));goTo('prenota')}
 });
 sc.addEventListener('scroll',()=>{$('top').classList.toggle('solid',sc.scrollTop>window.innerHeight*.6)},{passive:true});
 
@@ -323,10 +352,6 @@ function step(d){const s=$('lbS');s.scrollTo({left:(Math.round(s.scrollLeft/s.cl
 $('lbS').addEventListener('scroll',cnt,{passive:true});$('lbX').onclick=closeLB;$('lbP').onclick=()=>step(-1);$('lbN').onclick=()=>step(1);
 addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')closeLB();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 
-/* booking draft */
-$('f').addEventListener('submit',e=>{e.preventDefault();const a=$('f-arr').value,d=$('f-dep').value,o=$('f-out');
-  if(!a||!d){o.textContent=T[L].f_err;return}const n=Math.round((new Date(d)-new Date(a))/864e5);if(n<1){o.textContent=T[L].f_err2;return}
-  const ap=$('f-apt').value;o.textContent=T[L].f_ok(n,ap===T[L].any?'Poderino':ap.replace(/^Il /,''))});
 
 /* motion */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -382,5 +407,145 @@ if(G&&ST){
 }
 }
 </script>
+<script type="module">
+/* ===== Prenotazione diretta: calendario, prezzo, blocco delle date ===== */
+const CONFIG={apiKey:"AIzaSyB_nYTr69e8NYub00FSCkLqG5aN_an0Ayk",authDomain:"gestione-appartamenti-72ea7.firebaseapp.com",projectId:"gestione-appartamenti-72ea7",storageBucket:"gestione-appartamenti-72ea7.firebasestorage.app",messagingSenderId:"1045384983547",appId:"1:1045384983547:web:92adb6b1f66e91ac1dd15e"};
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+const AP=[{id:'piccolino',name:'Il Piccolino'},{id:'rosa',name:'Il Rosa'},{id:'bianco',name:'Il Bianco'}];
+const W={
+ it:{loading:'Carico le disponibilità…',off:'La prenotazione online non è disponibile in questo momento. Riprova tra poco.',noPrice:'Prezzi non ancora pubblicati per questo appartamento.',free:'Libero',taken:'Occupato',pick1:"Scegli la data di arrivo.",pick2:'Ora scegli la data di partenza.',guests:'Ospiti',code:'Codice sconto',apply:'Applica',codeOk:p=>`Codice valido: ${p}% di sconto.`,codeNo:'Codice non valido.',nights:n=>`${n} ${n===1?'notte':'notti'}`,sub:'Prezzo',siteDisc:p=>`Sconto prenotazione diretta ${p}%`,codeDisc:c=>`Codice ${c}`,total:'Totale',dep:(p,h)=>`Acconto ${p}%, da versare entro ${h} ore`,min:n=>`In queste date il soggiorno minimo è di ${n} notti.`,cont:'Continua',name:'Nome e cognome',email:'Email',phone:'Telefono (WhatsApp)',notes:'Note per noi (facoltativo)',consent:'Acconsento all\'uso dei miei dati solo per gestire questa prenotazione.',book:'Blocca le date',back:'Indietro',need:'Compila nome, email e telefono e accetta il trattamento dei dati.',busy:'Qualcuno ha appena prenotato alcune di queste notti. Scegli altre date.',fail:'Non sono riuscito a completare la prenotazione. Riprova tra poco.',done:'Date bloccate',doneP:(a,i,o,h,d)=>`${a}, dal ${i} al ${o}, è tenuto per te per ${h} ore. Ti scriviamo a breve su WhatsApp o per email con i dati per l'acconto di ${d}: appena arriva, la prenotazione è confermata.`,again:'Nuova prenotazione',preview:'Anteprima: le prenotazioni funzionano sul sito online.',wd:['L','M','M','G','V','S','D'],loc:'it-IT'},
+ en:{loading:'Loading availability…',off:'Online booking is not available right now. Please try again shortly.',noPrice:'Prices for this apartment are not published yet.',free:'Free',taken:'Booked',pick1:'Choose your arrival date.',pick2:'Now choose your departure date.',guests:'Guests',code:'Discount code',apply:'Apply',codeOk:p=>`Valid code: ${p}% off.`,codeNo:'Invalid code.',nights:n=>`${n} ${n===1?'night':'nights'}`,sub:'Price',siteDisc:p=>`Direct booking discount ${p}%`,codeDisc:c=>`Code ${c}`,total:'Total',dep:(p,h)=>`Deposit ${p}%, due within ${h} hours`,min:n=>`Minimum stay for these dates is ${n} nights.`,cont:'Continue',name:'Full name',email:'Email',phone:'Phone (WhatsApp)',notes:'Notes for us (optional)',consent:'I agree to my data being used only to manage this booking.',book:'Hold these dates',back:'Back',need:'Please fill in name, email and phone and accept the data notice.',busy:'Someone has just booked some of these nights. Please choose other dates.',fail:'The booking could not be completed. Please try again shortly.',done:'Dates on hold',doneP:(a,i,o,h,d)=>`${a}, ${i} to ${o}, is held for you for ${h} hours. We will message you shortly on WhatsApp or by email with the details for the ${d} deposit: once it arrives, your booking is confirmed.`,again:'New booking',preview:'Preview: bookings work on the live website.',wd:['M','T','W','T','F','S','S'],loc:'en-GB'},
+ de:{loading:'Verfügbarkeit wird geladen…',off:'Die Online-Buchung ist gerade nicht verfügbar. Bitte versuchen Sie es gleich noch einmal.',noPrice:'Für diese Wohnung sind noch keine Preise veröffentlicht.',free:'Frei',taken:'Belegt',pick1:'Wählen Sie Ihr Anreisedatum.',pick2:'Wählen Sie jetzt Ihr Abreisedatum.',guests:'Gäste',code:'Rabattcode',apply:'Einlösen',codeOk:p=>`Gültiger Code: ${p}% Rabatt.`,codeNo:'Ungültiger Code.',nights:n=>`${n} ${n===1?'Nacht':'Nächte'}`,sub:'Preis',siteDisc:p=>`Rabatt für Direktbuchung ${p}%`,codeDisc:c=>`Code ${c}`,total:'Gesamt',dep:(p,h)=>`Anzahlung ${p}%, fällig innerhalb von ${h} Stunden`,min:n=>`In diesem Zeitraum beträgt der Mindestaufenthalt ${n} Nächte.`,cont:'Weiter',name:'Vor- und Nachname',email:'E-Mail',phone:'Telefon (WhatsApp)',notes:'Hinweise für uns (optional)',consent:'Ich stimme zu, dass meine Daten nur zur Abwicklung dieser Buchung verwendet werden.',book:'Termine reservieren',back:'Zurück',need:'Bitte Name, E-Mail und Telefon ausfüllen und dem Datenhinweis zustimmen.',busy:'Jemand hat gerade einige dieser Nächte gebucht. Bitte wählen Sie andere Termine.',fail:'Die Buchung konnte nicht abgeschlossen werden. Bitte versuchen Sie es gleich noch einmal.',done:'Termine reserviert',doneP:(a,i,o,h,d)=>`${a}, vom ${i} bis ${o}, ist ${h} Stunden für Sie reserviert. Wir schreiben Ihnen in Kürze per WhatsApp oder E-Mail die Daten für die Anzahlung von ${d}: Sobald sie eingeht, ist die Buchung bestätigt.`,again:'Neue Buchung',preview:'Vorschau: Buchungen funktionieren auf der Live-Website.',wd:['M','D','M','D','F','S','S'],loc:'de-DE'}};
+const box=document.getElementById('bk');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const add=(s,n)=>{const d=parse(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const nightsOf=(a,b)=>{const o=[];for(let d=a;d<b;d=add(d,1))o.push(d);return o};
+const t0=new Date();const TODAY=t0.getFullYear()+'-'+pad(t0.getMonth()+1)+'-'+pad(t0.getDate());
+const st={L:window.PODLANG||document.documentElement.lang||'it',apt:'piccolino',month:TODAY.slice(0,7),ci:null,co:null,guests:2,code:'',codePct:0,codeMsg:'',step:1,msg:'',err:false,busy:false,live:false,ready:false,listings:{},settings:{},occ:new Set(),done:null};
+const w=()=>W[st.L]||W.it;
+const eur=n=>(Math.round((n||0)*100)/100).toLocaleString(w().loc,{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2});
+const fdate=s=>parse(s).toLocaleDateString(w().loc,{day:'numeric',month:'long',timeZone:'UTC'});
+function inSeason(md,f,t){return f<=t?(md>=f&&md<=t):(md>=f||md<=t)}
+function night(l,date){let r={price:+l.basePrice||0,min:+l.minNights||1};for(const s of l.seasons||[])if(s.from&&s.to&&inSeason(date.slice(5),s.from,s.to))r={price:+s.price||0,min:+s.minNights||r.min};return r}
+function quote(){const l=st.listings[st.apt];if(!l||!st.ci||!st.co)return null;const ns=nightsOf(st.ci,st.co);const S=st.settings;
+  const subtotal=ns.reduce((t,d)=>t+night(l,d).price,0),dp=+S.directDiscount||0;const direct=Math.round(subtotal*dp)/100;const code=Math.round((subtotal-direct)*st.codePct)/100;const total=Math.round((subtotal-direct-code)*100)/100;
+  return {nights:ns.length,subtotal,direct,dp,code,total,deposit:Math.round(total*(+S.depositPct||0))/100,min:night(l,st.ci).min}}
+
+/* ---- dati: Firebase sul sito online, esempio nell'anteprima ---- */
+let F=null,db=null,unsub=null;
+async function connect(){
+  try{
+    const [A,FS]=await Promise.race([Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore.js')]),new Promise((_,r)=>setTimeout(()=>r('t'),7000))]);
+    F=FS;db=FS.getFirestore(A.initializeApp(CONFIG));st.live=true;
+    FS.onSnapshot(FS.collection(db,'listings'),s=>{st.listings={};s.forEach(d=>st.listings[d.id]=d.data());st.ready=true;draw()},()=>{st.live=false;st.ready=true;draw()});
+    FS.onSnapshot(FS.doc(db,'public','settings'),d=>{st.settings=d.data()||{};draw()});
+    watchLocks();
+  }catch(e){
+    st.live=false;st.ready=true;
+    st.listings={piccolino:{maxGuests:2,basePrice:70,minNights:2,seasons:[]},rosa:{maxGuests:4,basePrice:85,minNights:2,seasons:[]},bianco:{maxGuests:4,basePrice:95,minNights:2,seasons:[]}};
+    st.settings={depositPct:30,holdHours:48,directDiscount:10};draw();
+  }
+}
+function watchLocks(){
+  if(!F)return;if(unsub)unsub();st.occ=new Set();
+  unsub=F.onSnapshot(F.query(F.collection(db,'locks'),F.where('apt','==',st.apt)),s=>{const now=Date.now(),o=new Set();s.forEach(d=>{const x=d.data(),e=x.expiresAt&&x.expiresAt.toMillis?x.expiresAt.toMillis():null;if(!e||e>now)o.add(x.date)});st.occ=o;draw()});
+}
+
+/* ---- calendario ---- */
+function cal(){
+  const [y,m]=st.month.split('-').map(Number),first=st.month+'-01';const dow=(parse(first).getUTCDay()+6)%7;const dim=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const title=parse(first).toLocaleDateString(w().loc,{month:'long',year:'numeric',timeZone:'UTC'});
+  let cells='';for(let i=0;i<dow;i++)cells+='<span></span>';
+  for(let k=1;k<=dim;k++){const d=st.month+'-'+pad(k);const past=d<TODAY,occ=st.occ.has(d);
+    const canCo=occ&&st.ci&&!st.co&&d>st.ci&&nightsOf(st.ci,d).every(n=>!st.occ.has(n));
+    let c='d';if(occ)c+=' occ';if(canCo)c+=' co';if(st.ci===d)c+=' s';if(st.co===d||(st.ci===d&&!st.co))c+=' e';if(st.ci&&st.co&&d>st.ci&&d<st.co)c+=' in';
+    cells+=`<button type="button" class="${c}" data-day="${d}" ${past||(occ&&!canCo)?'disabled':''} aria-label="${fdate(d)} ${occ?w().taken:w().free}">${k}</button>`}
+  const prevOk=st.month>TODAY.slice(0,7);
+  return `<div class="cal"><div class="mh"><button type="button" data-mv="-1" ${prevOk?'':'disabled'} aria-label="‹">‹</button><b>${title}</b><button type="button" data-mv="1" aria-label="›">›</button></div><div class="g">${w().wd.map(x=>`<span class="wd">${x}</span>`).join('')}${cells}</div><div class="leg"><span>${w().free}: 12</span><span>${w().taken}: <s>12</s></span></div></div>`;
+}
+function pickDay(d){
+  if(!st.ci||st.co||d<=st.ci){st.ci=st.occ.has(d)?null:d;st.co=null;return}
+  if(nightsOf(st.ci,d).some(n=>st.occ.has(n))){st.ci=st.occ.has(d)?null:d;st.co=null;return}
+  st.co=d;
+}
+
+/* ---- disegno ---- */
+function draw(){
+  const T=w();
+  if(!st.ready){box.innerHTML=`<p class="msg">${T.loading}</p>`;return}
+  if(st.done){const b=st.done;box.innerHTML=`<div class="done"><h3>${T.done}</h3><p>${esc(T.doneP(b.name,fdate(b.ci),fdate(b.co),b.h,eur(b.dep)))}</p><button class="btn" type="button" data-again>${T.again}</button></div>`;return}
+  const l=st.listings[st.apt],q=quote();const maxG=+(l&&l.maxGuests)||4;if(st.guests>maxG)st.guests=maxG;
+  const apts=`<div class="apts3" role="group">${AP.map(a=>`<button type="button" data-apt="${a.id}" aria-pressed="${st.apt===a.id}">${a.name.replace(/^Il /,'')}</button>`).join('')}</div>`;
+  if(st.step===2&&q){
+    box.innerHTML=`${summary(q)}
+    <label>${T.name}<input id="bk-n" autocomplete="name" maxlength="80"></label>
+    <div class="two"><label>${T.email}<input id="bk-e" type="email" autocomplete="email" maxlength="120"></label><label>${T.phone}<input id="bk-p" type="tel" autocomplete="tel" maxlength="30"></label></div>
+    <label>${T.notes}<input id="bk-x" maxlength="300"></label>
+    <label class="chk"><input type="checkbox" id="bk-c">${T.consent}</label>
+    <div class="two"><button class="btn line" type="button" data-step="1" style="color:var(--ink)">${T.back}</button><button class="btn" type="button" data-book ${st.busy?'disabled':''}>${T.book}</button></div>
+    <p class="msg ${st.err?'err':''}" role="status">${esc(st.msg)}</p>${st.live?'':`<p class="note">${T.preview}</p>`}`;
+    return;
+  }
+  const ok=q&&l&&(+l.basePrice||(l.seasons||[]).length)&&q.nights>=q.min;
+  box.innerHTML=`${apts}${l&&(+l.basePrice||(l.seasons||[]).length)?cal():`<p class="msg">${st.live||st.ready?T.noPrice:T.off}</p>`}
+   <div class="two"><label>${T.guests}<select id="bk-g">${Array.from({length:maxG},(_,i)=>`<option ${i+1===st.guests?'selected':''}>${i+1}</option>`).join('')}</select></label>
+   <label>${T.code}<span class="code"><input id="bk-code" value="${esc(st.code)}" maxlength="20" autocomplete="off"><button class="btn" type="button" data-code style="padding:0 14px">${T.apply}</button></span></label></div>
+   ${st.codeMsg?`<p class="msg">${esc(st.codeMsg)}</p>`:''}
+   ${q?summary(q):`<p class="msg">${st.ci?T.pick2:T.pick1}</p>`}
+   ${q&&q.nights<q.min?`<p class="msg err">${T.min(q.min)}</p>`:''}
+   <button class="btn" type="button" data-step="2" ${ok?'':'disabled'}>${T.cont}</button>
+   ${st.live?'':`<p class="note">${T.preview}</p>`}`;
+}
+function summary(q){const T=w(),S=st.settings;return `<div class="sum"><div class="l"><span>${AP.find(a=>a.id===st.apt).name} · ${fdate(st.ci)} → ${fdate(st.co)}</span><b>${T.nights(q.nights)}</b></div>
+  <div class="l"><span>${T.sub}</span><b>${eur(q.subtotal)}</b></div>${q.direct?`<div class="l dis"><span>${T.siteDisc(q.dp)}</span><b>−${eur(q.direct)}</b></div>`:''}${q.code?`<div class="l dis"><span>${T.codeDisc(esc(st.code))}</span><b>−${eur(q.code)}</b></div>`:''}
+  <div class="l tot"><span>${T.total}</span><b>${eur(q.total)}</b></div>${q.deposit?`<div class="l muted"><span>${T.dep(+S.depositPct||0,+S.holdHours||48)}</span><b>${eur(q.deposit)}</b></div>`:''}</div>`}
+
+/* ---- prenotazione: tutto o niente ---- */
+async function book(){
+  const T=w(),name=document.getElementById('bk-n').value.trim(),email=document.getElementById('bk-e').value.trim(),phone=document.getElementById('bk-p').value.trim(),notes=document.getElementById('bk-x').value.trim();
+  if(name.length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||phone.replace(/\D/g,'').length<6||!document.getElementById('bk-c').checked){st.msg=T.need;st.err=true;keep(draw);return}
+  const q=quote();const H=+st.settings.holdHours||48;
+  if(!st.live){st.done={name:AP.find(a=>a.id===st.apt).name,ci:st.ci,co:st.co,h:H,dep:q.deposit};draw();return}
+  st.busy=true;st.msg='';keep(draw);
+  try{
+    const exp=F.Timestamp.fromMillis(Date.now()+H*36e5-5*6e4);
+    const ref=F.doc(F.collection(db,'bookings'));const ns=nightsOf(st.ci,st.co);const refs=ns.map(d=>F.doc(db,'locks',st.apt+'_'+d));
+    await F.runTransaction(db,async tx=>{
+      const snaps=await Promise.all(refs.map(r=>tx.get(r)));
+      if(snaps.some(s=>s.exists()&&(!s.data().expiresAt||s.data().expiresAt.toMillis()>Date.now())))throw 'busy';
+      tx.set(ref,{apt:st.apt,checkIn:st.ci,checkOut:st.co,nights:ns.length,guests:st.guests,lang:st.L,status:'hold',source:'site',
+        guest:{name,email,phone,notes},price:{total:q.total,deposit:q.deposit,subtotal:q.subtotal,direct:q.direct,code:st.codePct?st.code:'',codeAmount:q.code},
+        createdAt:F.serverTimestamp(),expiresAt:exp});
+      refs.forEach((r,i)=>tx.set(r,{apt:st.apt,date:ns[i],bookingId:ref.id,expiresAt:exp,source:'site'}));
+    });
+    st.done={name:AP.find(a=>a.id===st.apt).name,ci:st.ci,co:st.co,h:H,dep:q.deposit};st.busy=false;draw();
+  }catch(e){st.busy=false;st.err=true;if(e==='busy'){st.msg=T.busy;st.step=1;st.ci=st.co=null;draw()}else{st.msg=T.fail;keep(draw)}}
+}
+/* ridisegna senza perdere quanto scritto nei campi */
+function keep(fn){const ids=['bk-n','bk-e','bk-p','bk-x'];const v={};ids.forEach(i=>{const e=document.getElementById(i);if(e)v[i]=e.value});const c=document.getElementById('bk-c')?.checked;fn();ids.forEach(i=>{const e=document.getElementById(i);if(e&&v[i]!=null)e.value=v[i]});const cc=document.getElementById('bk-c');if(cc)cc.checked=!!c}
+
+/* ---- eventi ---- */
+box.addEventListener('click',async e=>{const t=e.target;let b;
+  if((b=t.closest('[data-apt]'))){st.apt=b.dataset.apt;st.ci=st.co=null;watchLocks();draw();return}
+  if((b=t.closest('[data-day]'))){pickDay(b.dataset.day);st.msg='';draw();return}
+  if((b=t.closest('[data-mv]'))){const [y,m]=st.month.split('-').map(Number);st.month=iso(new Date(Date.UTC(y,m-1+(+b.dataset.mv),1))).slice(0,7);draw();return}
+  if((b=t.closest('[data-step]'))){st.step=+b.dataset.step;st.msg='';st.err=false;keep(draw);return}
+  if(t.closest('[data-book]')){book();return}
+  if(t.closest('[data-again]')){st.done=null;st.step=1;st.ci=st.co=null;draw();return}
+  if(t.closest('[data-code]')){const c=document.getElementById('bk-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');st.code=c;st.codePct=0;
+    if(!c){st.codeMsg='';draw();return}
+    try{let v=null;if(st.live){const s=await F.getDoc(F.doc(db,'codes',c));v=s.exists()?s.data():null}else if(c==='TORNA10')v={pct:10,active:true};
+      if(v&&v.active&&+v.pct>0){st.codePct=Math.min(50,+v.pct);st.codeMsg=w().codeOk(st.codePct)}else st.codeMsg=w().codeNo}catch(er){st.codeMsg=w().codeNo}
+    draw();}
+});
+box.addEventListener('change',e=>{if(e.target.id==='bk-g'){st.guests=+e.target.value;draw()}});
+addEventListener('podlang',e=>{st.L=e.detail;keep(draw)});
+addEventListener('podpick',e=>{st.apt=e.detail;st.ci=st.co=null;st.step=1;watchLocks();draw()});
+draw();connect();
+</script>
+
 </body>
 </html>
