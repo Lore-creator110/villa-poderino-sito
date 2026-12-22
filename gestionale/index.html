@@ -240,7 +240,7 @@ function demoAdapter(){
     pub:{depositPct:30,holdHours:48,directDiscount:10,siteUrl:'villailpoderino.it'},
     priv:{iban:'IT60 X054 2811 1010 0000 0123 456',holder:'Intestatario di esempio',icals:{}},
     codes:{TORNA10:{pct:10,active:true,note:'Ospiti che tornano'},AMICI15:{pct:15,active:false,note:'Amici di famiglia'}},
-    sync:{lastRun:now()-12*6e4,sources:{'piccolino.booking':{ok:true,events:3},'bianco.airbnb':{ok:true,events:1},'rosa.booking':{ok:false,error:'404 Not Found'}},conflicts:[],exports:{piccolino:'https://lore-creator110.github.io/villa-poderino-sito/cal/piccolino-esempio.ics',rosa:'https://lore-creator110.github.io/villa-poderino-sito/cal/rosa-esempio.ics',bianco:'https://lore-creator110.github.io/villa-poderino-sito/cal/bianco-esempio.ics'}},
+    sync:{lastRun:now()-12*6e4,mail:{configured:true,sent:0},sources:{'piccolino.booking':{ok:true,events:3},'bianco.airbnb':{ok:true,events:1},'rosa.booking':{ok:false,error:'404 Not Found'}},conflicts:[],exports:{piccolino:'https://lore-creator110.github.io/villa-poderino-sito/cal/piccolino-esempio.ics',rosa:'https://lore-creator110.github.io/villa-poderino-sito/cal/rosa-esempio.ics',bianco:'https://lore-creator110.github.io/villa-poderino-sito/cal/bianco-esempio.ics'}},
     bookings:[
       mk('d1','rosa',-2,5,'confirmed','site','Anna Bianchi',{phone:'+39 333 123 4567',email:'anna@example.com',price:{total:382.5,deposit:114.75},paid:now()-9*864e5}),
       mk('d2','bianco',5,4,'hold','site','Thomas Müller',{lang:'de',phone:'+49 151 2345 6789',email:'thomas@example.de',guests:3,price:{total:342,deposit:102.6},exp:now()+30*h}),
@@ -366,9 +366,10 @@ function vOggi(){
 }
 function syncWarn(){
   const y=S.sync,has=Object.values(S.priv.icals||{}).some(v=>v&&(v.booking||v.airbnb));
-  if(!has)return '';
   const out=[];
-  if(!y||!y.lastRun||now()-y.lastRun>2*36e5)out.push('La sincronizzazione con Booking e Airbnb non gira da più di due ore: le date dei portali potrebbero non essere aggiornate.');
+  S.bookings.filter(b=>b.priceCheck&&!b.priceCheck.ok&&status(b)==='hold').forEach(b=>out.push(`Prezzo da controllare: la prenotazione di ${b.guest?.name||''} (${aptName(b.apt)}, ${fd(b.checkIn)}) riporta ${eur(b.price?.total)}, ma dal listino risulta ${eur(b.priceCheck.expected)}.`));
+  if(y&&y.mail&&y.mail.error)out.push("L'email di avviso non parte: "+y.mail.error);
+  if(has&&(!y||!y.lastRun||now()-y.lastRun>2*36e5))out.push('La sincronizzazione con Booking e Airbnb non gira da più di due ore: le date dei portali potrebbero non essere aggiornate.');
   const bad=y?Object.entries(y.sources||{}).filter(([,v])=>!v.ok):[];
   if(bad.length)out.push('Calendario non letto: '+bad.map(([k])=>{const [a,src]=k.split('.');return aptName(a)+' su '+SRC[src]}).join(', ')+'. Controlla il link in Impostazioni.');
   const g={};(y&&y.conflicts||[]).forEach(c=>{const k=c.apt+c.source+c.from;g[k]=c});
@@ -380,6 +381,7 @@ function vSync(){
   const src=y?Object.entries(y.sources||{}).sort():[];
   return `<section><h3>Sincronizzazione</h3><p class="sub">Ogni 30 minuti il sito legge i calendari di Booking e Airbnb e pubblica il vostro. ${when?'Ultimo giro: <b>'+esc(when)+'</b>.':'Non ha ancora girato.'}</p>
    ${src.length?`<div class="codes">${src.map(([k,v])=>{const [a,s]=k.split('.');return `<div class="code"><div>${aptName(a)} · ${SRC[s]}</div><div>${v.ok?`<span class="chip st-confirmed">Letto${v.events!=null?' · '+v.events+(v.events===1?' prenotazione':' prenotazioni'):''}</span>`:`<span class="chip st-expired">Errore</span> <span style="font-size:13px;color:var(--muted)">${esc(v.error||'')}</span>`}</div></div>`}).join('')}</div>`:''}
+   <div class="codes"><div class="code"><div>Email di avviso</div><div>${y&&y.mail&&y.mail.error?'<span class="chip st-expired">Errore</span>':y&&y.mail&&y.mail.configured?'<span class="chip st-confirmed">Attiva</span>':'<span class="chip st-block">Non ancora attiva</span>'}</div></div></div>
    <h3 style="margin-top:16px;font-size:18px">Link da dare a Booking e Airbnb</h3><p class="sub">Su Booking (Extranet › Tariffe e disponibilità › Sincronizza calendari) e su Airbnb (Calendario › Disponibilità › Collega calendari) scegli "Importa calendario" e incolla il link dell'appartamento giusto.</p>
    ${APTS.map(a=>{const u=y&&y.exports&&y.exports[a.id];return `<label>${a.name}<span style="display:flex;gap:8px"><input readonly value="${esc(u||'Compare dopo il primo giro')}"><button class="btn sec sm" data-copy="${esc(u||'')}" ${u?'':'disabled'}>Copia</button></span></label>`}).join('<div style="height:10px"></div>')}</section>`;
 }
@@ -442,6 +444,10 @@ function vImp(){
    <div class="f2"><label>Acconto %<input type="number" min="0" max="100" id="sDep" value="${esc(P.depositPct??30)}"></label><label>Ore per versarlo<input type="number" min="1" max="240" id="sHold" value="${esc(P.holdHours??48)}"></label><label>Sconto sito %<input type="number" min="0" max="50" id="sDisc" value="${esc(P.directDiscount??0)}"></label><label>Indirizzo del sito<input id="sSite" value="${esc(P.siteUrl||'')}" placeholder="villailpoderino.it"></label></div>
    <h3 style="margin-top:16px;font-size:18px">Dati per il bonifico</h3><p class="sub">Privati: compaiono solo nei messaggi che mandi tu.</p>
    <div class="f2"><label>Intestatario<input id="sHolder" value="${esc(Q.holder||'')}"></label><label>IBAN<input id="sIban" value="${esc(Q.iban||'')}"></label></div>
+   <h3 style="margin-top:16px;font-size:18px">Avviso per email</h3><p class="sub">A questo indirizzo arriva un'email ogni volta che qualcuno prenota dal sito. Resta privato.</p>
+   <div class="f2"><label>Email per gli avvisi<input type="email" id="sNotify" value="${esc(Q.notifyEmail||'')}" placeholder="nome@esempio.it"></label></div>
+   <h3 style="margin-top:16px;font-size:18px">Contatti pubblici</h3><p class="sub">Compaiono nella pagina privacy del sito, come titolare dei dati e contatto per gli ospiti.</p>
+   <div class="f2"><label>Titolare (nome e cognome)<input id="sOwner" value="${esc(P.ownerName||'')}"></label><label>Email di contatto<input type="email" id="sContact" value="${esc(P.contactEmail||'')}"></label></div>
    <h3 style="margin-top:16px;font-size:18px">Calendari di Booking e Airbnb</h3><p class="sub">I link iCal di ogni appartamento. La sincronizzazione automatica li leggerà da qui.</p>
    <div class="f2">${APTS.map(a=>`<label>${a.short} · Booking<input data-ical="${a.id}.booking" value="${esc(Q.icals?.[a.id]?.booking||'')}" placeholder="https://admin.booking.com/…ics"></label><label>${a.short} · Airbnb<input data-ical="${a.id}.airbnb" value="${esc(Q.icals?.[a.id]?.airbnb||'')}" placeholder="https://www.airbnb.it/calendar/ical/…"></label>`).join('')}</div>
    <div class="row" style="margin-top:12px"><button class="btn sm" id="sSave">Salva impostazioni</button></div><p class="saved" id="sOk"></p></section>
@@ -462,7 +468,7 @@ function sheetBooking(id){
   if(b.imported){openSheet(`<div class="hd"><h2>${SRC[b.source]}</h2><button class="x" data-close aria-label="Chiudi">×</button></div><dl class="kv"><dt>Appartamento</dt><dd>${aptName(b.apt)}</dd><dt>Date</dt><dd>${fdl(b.checkIn)} → ${fdl(b.checkOut)}</dd><dt>Notti</dt><dd>${b.nights}</dd></dl><p class="hint">Importata in automatico dal calendario di ${SRC[b.source]}. I dettagli dell'ospite sono su ${SRC[b.source]}.</p>`);return}
   const m=L(b),isDirect=!['booking','airbnb','block'].includes(b.source);
   openSheet(`<div class="hd"><div><h2>${esc(b.guest.name)}</h2><div style="margin-top:6px">${chip(b)}</div></div><button class="x" data-close aria-label="Chiudi">×</button></div>
-  <dl class="kv"><dt>Appartamento</dt><dd>${aptName(b.apt)}</dd><dt>Date</dt><dd>${fdl(b.checkIn)} → ${fdl(b.checkOut)}</dd><dt>Notti</dt><dd>${b.nights}</dd>${isDirect?`<dt>Ospiti</dt><dd>${b.guests||''}</dd><dt>Totale</dt><dd>${eur(b.price?.total)}</dd><dt>Acconto</dt><dd>${eur(b.price?.deposit)}${b.depositPaidAt?' · ricevuto il '+new Date(b.depositPaidAt).toLocaleDateString('it-IT'):''}</dd>${b.price?.code?`<dt>Codice</dt><dd>${esc(b.price.code)}</dd>`:''}<dt>Telefono</dt><dd>${esc(b.guest.phone||'—')}</dd><dt>Email</dt><dd>${esc(b.guest.email||'—')}</dd>`:''}<dt>Origine</dt><dd>${SRC[b.source]||b.source}</dd>${s==='hold'?`<dt>Scadenza</dt><dd>${ago(b.expiresAt)}</dd>`:''}${b.guest.notes?`<dt>Note</dt><dd>${esc(b.guest.notes)}</dd>`:''}</dl>
+  <dl class="kv"><dt>Appartamento</dt><dd>${aptName(b.apt)}</dd><dt>Date</dt><dd>${fdl(b.checkIn)} → ${fdl(b.checkOut)}</dd><dt>Notti</dt><dd>${b.nights}</dd>${isDirect?`<dt>Ospiti</dt><dd>${b.guests||''}</dd><dt>Totale</dt><dd>${eur(b.price?.total)}${b.priceCheck&&!b.priceCheck.ok?` <span class="chip st-expired">dal listino ${eur(b.priceCheck.expected)}</span>`:''}</dd><dt>Acconto</dt><dd>${eur(b.price?.deposit)}${b.depositPaidAt?' · ricevuto il '+new Date(b.depositPaidAt).toLocaleDateString('it-IT'):''}</dd>${b.price?.code?`<dt>Codice</dt><dd>${esc(b.price.code)}</dd>`:''}<dt>Telefono</dt><dd>${esc(b.guest.phone||'—')}</dd><dt>Email</dt><dd>${esc(b.guest.email||'—')}</dd>`:''}<dt>Origine</dt><dd>${SRC[b.source]||b.source}</dd>${s==='hold'?`<dt>Scadenza</dt><dd>${ago(b.expiresAt)}</dd>`:''}${b.guest.notes?`<dt>Note</dt><dd>${esc(b.guest.notes)}</dd>`:''}</dl>
   <div class="actions">
    ${s==='hold'?`<button class="btn ok" data-confirm="${esc(b.id)}">Acconto ricevuto: conferma</button>${b.guest.phone?`<a class="btn sec" href="${esc(wa(b.guest.phone,m.dep(b,S.priv)))}">Chiedi l'acconto su WhatsApp</a>`:''}`:''}
    ${s==='confirmed'&&isDirect&&b.guest.phone&&b.checkIn>=TODAY?`<a class="btn sec" href="${esc(wa(b.guest.phone,m.ok(b)))}">Manda conferma su WhatsApp</a>`:''}
@@ -530,8 +536,8 @@ $('view').addEventListener('click',async e=>{
     v.seasons=[...sec.querySelectorAll('.season')].map(r=>{const g=k=>r.querySelector(`[data-s="${k}"]`).value;return {from:dm(g('from')),to:dm(g('to')),price:+g('price')||0,minNights:+g('minNights')||v.minNights||1}}).filter(s=>s.from&&s.to&&s.price);
     b.disabled=true;try{await DB.saveListing(id,v);document.querySelector(`[data-ok="${id}"]`).textContent='Salvato.'}catch(er){document.querySelector(`[data-ok="${id}"]`).textContent='Non salvato, riprova.'}b.disabled=false;return}
   if(t.closest('#sSave')){const icals={};document.querySelectorAll('[data-ical]').forEach(i=>{const [a,k]=i.dataset.ical.split('.');(icals[a]=icals[a]||{})[k]=i.value.trim()});
-    const p={depositPct:+$('sDep').value||0,holdHours:Math.max(1,+$('sHold').value||48),directDiscount:+$('sDisc').value||0,siteUrl:$('sSite').value.trim()};
-    const q={holder:$('sHolder').value.trim(),iban:$('sIban').value.trim(),icals};
+    const p={depositPct:+$('sDep').value||0,holdHours:Math.max(1,+$('sHold').value||48),directDiscount:+$('sDisc').value||0,siteUrl:$('sSite').value.trim(),ownerName:$('sOwner').value.trim(),contactEmail:$('sContact').value.trim()};
+    const q={holder:$('sHolder').value.trim(),iban:$('sIban').value.trim(),notifyEmail:$('sNotify').value.trim(),icals};
     try{await DB.saveSettings(p,q);$('sOk').textContent='Salvato.'}catch(er){$('sOk').textContent='Non salvato, riprova.'}return}
   if((b=t.closest('[data-copy]'))){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copiato'}catch(er){b.previousElementSibling.select()}return}
   if(t.closest('#cAdd')){const c=$('cNew').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),p=+$('cPct').value;if(!c||!(p>0&&p<=50)){$('cErr').textContent='Scrivi un codice (lettere e numeri) e uno sconto tra 1 e 50.';return}await DB.saveCode(c,{pct:p,active:true,note:$('cNote').value.trim()});return}

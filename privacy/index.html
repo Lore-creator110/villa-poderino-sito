@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Villa il Poderino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a plain notice to read once, same family as the villa site
+   IDEA a well-set house notice, the kind framed by the door
+   PICTURE none: the summary panel carries the page
+   COLOUR white, olive ink, Elba sea blue for links and the summary rule
+   TYPE Marcellus + Figtree
+   LAYOUT one reading column, summary first */
+:root{--ink:#1f2a1f;--muted:#5d6658;--line:#e4e2da;--soft:#f3f2ed;--sea:#1d5c86;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+a{color:var(--sea)}
+:focus-visible{outline:3px solid #e0875c;outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+header a{font:22px Marcellus,serif;text-decoration:none;color:var(--ink)}
+.lang{display:flex}
+.lang button{border:0;background:none;min-width:42px;min-height:44px;font:700 14px Figtree,sans-serif;color:var(--muted);cursor:pointer}
+.lang button[aria-pressed=true]{color:var(--sea);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+main{max-width:720px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px) 64px}
+h1{font-size:clamp(34px,5vw,50px)}
+.sum{background:var(--soft);border-left:4px solid var(--sea);padding:16px 18px;margin:22px 0 8px;font-size:18px}
+h2{font-size:26px;margin:34px 0 8px}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:1.2em}
+li{margin-bottom:4px}
+.who{font-weight:600}
+footer{color:var(--muted);font-size:14px;margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<header><a href="../">Villa il Poderino</a><div class="lang" role="group" aria-label="Lingua"><button data-l="it">IT</button><button data-l="en">EN</button><button data-l="de">DE</button></div></header>
+<main id="m"></main>
+<script type="module">
+const CONFIG={apiKey:"AIzaSyB_nYTr69e8NYub00FSCkLqG5aN_an0Ayk",authDomain:"gestione-appartamenti-72ea7.firebaseapp.com",projectId:"gestione-appartamenti-72ea7",appId:"1:1045384983547:web:92adb6b1f66e91ac1dd15e"};
+const ADDR='Loc. Alzi, Via del Lecceto 134/d, 57034 Marina di Campo (LI)';
+const T={
+it:{h:'Informativa sulla privacy',sum:'Usiamo i tuoi dati solo per gestire la tua prenotazione e il tuo soggiorno. Non li vendiamo, non li usiamo per pubblicità e il sito non ha cookie di tracciamento.',
+ s:[['Chi tratta i dati',['{who}','Per qualsiasi richiesta sui tuoi dati: {mail}']],
+ ['Quali dati raccogliamo',['Quelli che scrivi nel modulo di prenotazione: nome e cognome, email, telefono, date del soggiorno, appartamento, numero di ospiti, eventuale codice sconto e note.']],
+ ['Perché li usiamo',['Per tenere bloccate le date, scriverti per l\'acconto e la conferma, e organizzare il tuo arrivo. La base giuridica è l\'esecuzione della prenotazione che ci chiedi (art. 6.1.b GDPR) e, dove previsto, gli obblighi di legge legati al soggiorno (art. 6.1.c).']],
+ ['Dove sono conservati',['Le prenotazioni sono salvate su Google Firebase, a cui accede solo chi gestisce la villa. Il sito è ospitato su GitHub Pages; l\'avviso di una nuova prenotazione ci arriva per email tramite un\'automazione di GitHub e Gmail. Le pagine caricano caratteri e librerie da Google Fonts, Cloudflare e unpkg: come ogni server web, questi servizi ricevono il tuo indirizzo IP. Alcuni fornitori possono trattare dati anche fuori dall\'Unione europea, con le garanzie previste dal GDPR.']],
+ ['Cookie',['Il sito non usa cookie di profilazione né strumenti di statistica. Nel tuo browser viene salvata solo la lingua che hai scelto.']],
+ ['Per quanto tempo',['Per il tempo necessario a gestire la prenotazione e per quello richiesto dalla legge per le prenotazioni confermate. Puoi chiederci di cancellare una richiesta non confermata in qualsiasi momento.']],
+ ['I tuoi diritti',['Puoi chiederci di vedere, correggere o cancellare i tuoi dati, di limitarne l\'uso o di riceverne una copia. Se ritieni che siano trattati in modo scorretto puoi rivolgerti al Garante per la protezione dei dati personali (garanteprivacy.it).']]],
+ own:'Titolare del trattamento: ',write:'scrivici a ',nomail:'contattaci ai recapiti che trovi nella conferma della prenotazione.',upd:'Ultimo aggiornamento: dicembre 2026',back:'Torna al sito'},
+en:{h:'Privacy notice',sum:'We use your data only to manage your booking and your stay. We do not sell it, we do not use it for advertising, and the website has no tracking cookies.',
+ s:[['Who handles your data',['{who}','For any request about your data: {mail}']],
+ ['What we collect',['What you enter in the booking form: full name, email, phone, stay dates, apartment, number of guests, any discount code and notes.']],
+ ['Why we use it',['To hold your dates, contact you about the deposit and confirmation, and organise your arrival. The legal basis is performing the booking you request (Art. 6.1.b GDPR) and, where applicable, legal obligations connected with your stay (Art. 6.1.c).']],
+ ['Where it is stored',['Bookings are saved on Google Firebase, accessible only to the people who run the villa. The website is hosted on GitHub Pages; we are notified of a new booking by email through a GitHub automation and Gmail. Pages load fonts and libraries from Google Fonts, Cloudflare and unpkg: like any web server, these services receive your IP address. Some providers may process data outside the European Union, with the safeguards required by the GDPR.']],
+ ['Cookies',['The website uses no profiling cookies and no analytics. Only your chosen language is saved in your browser.']],
+ ['How long',['For as long as needed to manage the booking, and as long as the law requires for confirmed bookings. You can ask us to delete an unconfirmed request at any time.']],
+ ['Your rights',['You can ask us to see, correct or delete your data, to restrict its use or to receive a copy. If you believe it is handled improperly you can contact the Italian Data Protection Authority (garanteprivacy.it).']]],
+ own:'Data controller: ',write:'write to ',nomail:'use the contact details in your booking confirmation.',upd:'Last updated: December 2026',back:'Back to the website'},
+de:{h:'Datenschutzhinweis',sum:'Wir verwenden Ihre Daten nur, um Ihre Buchung und Ihren Aufenthalt zu verwalten. Wir verkaufen sie nicht, nutzen sie nicht für Werbung, und die Website hat keine Tracking-Cookies.',
+ s:[['Wer Ihre Daten verarbeitet',['{who}','Für alle Anfragen zu Ihren Daten: {mail}']],
+ ['Welche Daten wir erheben',['Die Angaben aus dem Buchungsformular: Vor- und Nachname, E-Mail, Telefon, Aufenthaltsdaten, Wohnung, Anzahl der Gäste, gegebenenfalls Rabattcode und Hinweise.']],
+ ['Wofür wir sie verwenden',['Um Ihre Termine zu reservieren, Sie wegen Anzahlung und Bestätigung zu kontaktieren und Ihre Ankunft zu organisieren. Rechtsgrundlage ist die Durchführung der von Ihnen gewünschten Buchung (Art. 6 Abs. 1 lit. b DSGVO) und, soweit vorgesehen, gesetzliche Pflichten im Zusammenhang mit dem Aufenthalt (Art. 6 Abs. 1 lit. c).']],
+ ['Wo sie gespeichert werden',['Buchungen werden bei Google Firebase gespeichert; Zugriff haben nur die Betreiber der Villa. Die Website liegt bei GitHub Pages; über eine neue Buchung werden wir per E-Mail über eine GitHub-Automatisierung und Gmail informiert. Die Seiten laden Schriften und Bibliotheken von Google Fonts, Cloudflare und unpkg: Wie jeder Webserver erhalten diese Dienste Ihre IP-Adresse. Einige Anbieter können Daten auch außerhalb der Europäischen Union verarbeiten, mit den von der DSGVO vorgesehenen Garantien.']],
+ ['Cookies',['Die Website verwendet keine Profiling-Cookies und keine Statistik-Tools. In Ihrem Browser wird nur die gewählte Sprache gespeichert.']],
+ ['Wie lange',['So lange, wie es für die Verwaltung der Buchung nötig ist, und bei bestätigten Buchungen so lange, wie das Gesetz es verlangt. Sie können jederzeit die Löschung einer unbestätigten Anfrage verlangen.']],
+ ['Ihre Rechte',['Sie können Auskunft, Berichtigung oder Löschung Ihrer Daten verlangen, die Verarbeitung einschränken lassen oder eine Kopie erhalten. Bei Beschwerden können Sie sich an die italienische Datenschutzbehörde wenden (garanteprivacy.it).']]],
+ own:'Verantwortlicher: ',write:'schreiben Sie an ',nomail:'nutzen Sie die Kontaktdaten aus Ihrer Buchungsbestätigung.',upd:'Letzte Aktualisierung: Dezember 2026',back:'Zurück zur Website'}};
+let L='it',own={};
+try{const s=localStorage.getItem('pod-lang');L=T[s]?s:(T[(navigator.language||'').slice(0,2)]?navigator.language.slice(0,2):'it')}catch(e){}
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e};
+function draw(){
+  const t=T[L],m=document.getElementById('m');document.documentElement.lang=L;m.textContent='';
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+  m.append(el('h1',t.h),el('p',t.sum,'sum'));
+  for(const [h,ps] of t.s){m.append(el('h2',h));for(const p of ps){
+    if(p==='{who}')m.append(el('p',t.own+[own.ownerName,'Villa il Poderino',ADDR].filter(Boolean).join(', ')+'.','who'));
+    else if(p.includes('{mail}')){const e=el('p',p.replace('{mail}',''));if(own.contactEmail){e.append(t.write);const a=el('a',own.contactEmail);a.href='mailto:'+own.contactEmail;e.append(a,'.')}else e.append(t.nomail);m.append(e)}
+    else m.append(el('p',p))}}
+  const f=el('footer',t.upd+' · ');const a=el('a',t.back);a.href='../';f.append(a);m.append(f);
+}
+document.querySelector('.lang').onclick=e=>{const b=e.target.closest('[data-l]');if(b){L=b.dataset.l;try{localStorage.setItem('pod-lang',L)}catch(x){}draw()}};
+draw();
+try{
+  const S='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [A,F]=await Promise.all([import(S+'firebase-app.js'),import(S+'firebase-firestore.js')]);
+  const d=await F.getDoc(F.doc(F.getFirestore(A.initializeApp(CONFIG)),'public','settings'));
+  if(d.exists()){own=d.data();draw()}
+}catch(e){}
+</script>
+</body>
+</html>
