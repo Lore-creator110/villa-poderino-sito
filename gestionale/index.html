@@ -232,7 +232,7 @@ let DB=null;
 /* ---------------- dati di esempio (modalità prova) ---------------- */
 function demoAdapter(){
   const T=TODAY,h=36e5;
-  const mk=(id,apt,ci,n,status,source,name,extra={})=>({id,apt,checkIn:add(T,ci),checkOut:add(T,ci+n),nights:n,status,source,guests:extra.guests||2,lang:extra.lang||'it',guest:{name,email:extra.email||'',phone:extra.phone||'',notes:extra.notes||''},price:extra.price||{total:0,deposit:0},createdAt:now()-2*864e5,expiresAt:extra.exp||null,depositPaidAt:extra.paid||null});
+  const mk=(id,apt,ci,n,status,source,name,extra={})=>({id,apt,checkIn:add(T,ci),checkOut:add(T,ci+n),nights:n,status,source,guests:extra.guests||2,lang:extra.lang||'it',guest:{name,email:extra.email||'',phone:extra.phone||'',notes:extra.notes||''},price:extra.price||{total:0,deposit:0},createdAt:now()-2*864e5,expiresAt:extra.exp||null,depositPaidAt:extra.paid||null,...(extra.mk?{marketing:true}:{})});
   const data={
     listings:{piccolino:{maxGuests:2,basePrice:70,minNights:2,seasons:[{from:'06-01',to:'09-15',price:105,minNights:3},{from:'07-20',to:'08-25',price:130,minNights:7}]},
               rosa:{maxGuests:4,basePrice:85,minNights:2,seasons:[{from:'06-01',to:'09-15',price:125,minNights:3},{from:'07-20',to:'08-25',price:155,minNights:7}]},
@@ -247,7 +247,7 @@ function demoAdapter(){
       mk('d3','piccolino',1,3,'confirmed','booking','Ospite Booking.com'),
       mk('d4','bianco',14,4,'confirmed','airbnb','Ospite Airbnb'),
       mk('d5','rosa',20,4,'confirmed','block','Manutenzione caldaia'),
-      mk('d6','piccolino',-40,5,'confirmed','phone','Giulia Verdi',{phone:'+39 347 765 4321',price:{total:350,deposit:105},paid:now()-60*864e5}),
+      mk('d6','piccolino',-40,5,'confirmed','phone','Giulia Verdi',{mk:1,phone:'+39 347 765 4321',price:{total:350,deposit:105},paid:now()-60*864e5}),
       mk('d7','bianco',-200,7,'confirmed','site','Anna Bianchi',{phone:'+39 333 123 4567',email:'anna@example.com',guests:4,price:{total:980,deposit:294},paid:now()-230*864e5}),
       mk('d8','rosa',30,3,'cancelled','site','Mark Evans',{lang:'en',phone:'+44 7700 900123',price:{total:229.5,deposit:68.85}}),
       mk('d9','piccolino',8,2,'hold','site','Luca Neri',{phone:'+39 320 111 2233',price:{total:126,deposit:37.8},exp:now()-2*h})
@@ -421,16 +421,16 @@ function guests(){
     const x=g[key]=g[key]||{name:b.guest.name,email:b.guest.email,phone:b.guest.phone,lang:b.lang,stays:[],spent:0};
     x.stays.push(b);x.spent+=b.price?.total||0;x.name=b.guest.name;
   });
-  return Object.values(g).map(x=>{x.stays.sort((a,b)=>a.checkIn<b.checkIn?1:-1);x.last=x.stays[0];return x}).sort((a,b)=>a.last.checkIn<b.last.checkIn?1:-1);
+  return Object.values(g).map(x=>{x.stays.sort((a,b)=>a.checkIn<b.checkIn?1:-1);x.last=x.stays[0];const c=[...x.stays].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).find(b=>typeof b.marketing==='boolean');x.offers=!!(c&&c.marketing);return x}).sort((a,b)=>a.last.checkIn<b.last.checkIn?1:-1);
 }
 function vOsp(){
   const q=S.q.toLowerCase();const xs=guests().filter(x=>!q||[x.name,x.email,x.phone].join(' ').toLowerCase().includes(q));
   const code=Object.entries(S.codes).find(([,v])=>v.active);
-  return `<h2 class="h2">Ospiti</h2><p class="sub">Chi ha soggiornato con una prenotazione diretta. Da qui li inviti a tornare${code?` con il codice <b>${esc(code[0])}</b>`:''}.</p>
+  return `<h2 class="h2">Ospiti</h2><p class="sub">Chi ha soggiornato con una prenotazione diretta. Da qui inviti a tornare chi ha accettato di ricevere offerte${code?` con il codice <b>${esc(code[0])}</b>`:''}.</p>
   <input class="search" id="q" placeholder="Cerca per nome, email o telefono" value="${esc(S.q)}">
   ${xs.length?xs.map(x=>{const past=x.last.checkOut<=TODAY;return `<div class="guest"><div class="top"><b>${esc(x.name)}</b><span class="d">${x.stays.length} ${x.stays.length===1?'soggiorno':'soggiorni'} · ${eur(x.spent)}</span></div>
   <div class="d">Ultimo: ${aptName(x.last.apt)}, ${fd(x.last.checkIn)} ${x.last.checkIn.slice(0,4)}${x.phone?' · '+esc(x.phone):''}${x.email?' · '+esc(x.email):''}</div>
-  <div class="row">${x.phone&&code&&past?`<a class="btn sm" href="${esc(wa(x.phone,L(x.last).back({...x.last,guest:{name:x.name}},code[0],code[1].pct,S.pub.siteUrl)))}">Invita a tornare su WhatsApp</a>`:''}${x.email?`<a class="btn sec sm" href="mailto:${esc(x.email)}">Email</a>`:''}</div></div>`}).join(''):'<p class="empty">Nessun ospite trovato.</p>'}`;
+  <div class="row">${x.phone&&code&&past&&x.offers?`<a class="btn sm" href="${esc(wa(x.phone,L(x.last).back({...x.last,guest:{name:x.name}},code[0],code[1].pct,S.pub.siteUrl)))}">Invita a tornare su WhatsApp</a>`:''}${x.email?`<a class="btn sec sm" href="mailto:${esc(x.email)}">Email</a>`:''}${x.offers?`<span class="chip st-confirmed">Accetta offerte</span><button class="btn sec sm" data-nooff="${esc(x.stays.map(b=>b.id).join(','))}">Togli il consenso</button>`:'<span class="chip st-block">Niente offerte</span>'}</div></div>`}).join(''):'<p class="empty">Nessun ospite trovato.</p>'}`;
 }
 
 function vImp(){
@@ -489,6 +489,7 @@ function sheetNew(apt='piccolino',ci=TODAY){
    <label class="g">Totale €<input type="number" id="nTot" step="0.01"></label><label class="g">Acconto €<input type="number" id="nDep" step="0.01"></label>
    <div class="quote full g" id="nQuote"></div>
    <label class="full">Note<input id="nNotes"></label>
+   <label class="full g" id="nOffL"><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="nOff" style="width:22px;min-height:22px;flex:none">Ha detto che vuole ricevere offerte per tornare</span></label>
    <button class="btn full" type="submit" id="nSave">Salva</button><p class="ferr full" id="nErr" role="alert"></p>
   </form>`);
   const upd=()=>{const src=$('nSrc').value,blk=src==='block';document.querySelectorAll('#nf .g').forEach(e=>e.classList.toggle('hide',blk&&e.id!=='nNameL'));$('nNameL').firstChild.textContent=blk?'Motivo':'Nome ospite';
@@ -497,7 +498,7 @@ function sheetNew(apt='piccolino',ci=TODAY){
   $('nf').addEventListener('submit',async e=>{e.preventDefault();const err=$('nErr'),src=$('nSrc').value,i=$('nIn').value,o=$('nOut').value,name=$('nName').value.trim();
     if(!i||!o||i>=o){err.textContent='Controlla le date: la partenza deve essere dopo l\'arrivo.';return}
     if(!name){err.textContent=src==='block'?'Scrivi un motivo, anche breve.':'Scrivi il nome dell\'ospite.';return}
-    const b={apt:$('nApt').value,checkIn:i,checkOut:o,nights:diff(i,o),guests:+$('nGuests').value||2,lang:$('nLang').value,source:src,status:'confirmed',expiresAt:null,
+    const b={apt:$('nApt').value,checkIn:i,checkOut:o,nights:diff(i,o),guests:+$('nGuests').value||2,lang:$('nLang').value,source:src,status:'confirmed',expiresAt:null,...(src==='phone'&&$('nOff').checked?{marketing:true}:{}),
       guest:{name,phone:$('nPhone').value.trim(),email:$('nEmail').value.trim(),notes:$('nNotes').value.trim()},price:{total:+$('nTot').value||0,deposit:+$('nDep').value||0}};
     $('nSave').disabled=true;err.textContent='';
     try{await DB.createBooking(b);closeSheet()}catch(x){err.textContent=x&&x.occupied?'Date già occupate: '+x.occupied.map(fd).join(', ')+'.':'Non sono riuscito a salvare. Riprova tra poco.';$('nSave').disabled=false}
@@ -540,6 +541,7 @@ $('view').addEventListener('click',async e=>{
     const q={holder:$('sHolder').value.trim(),iban:$('sIban').value.trim(),notifyEmail:$('sNotify').value.trim(),icals};
     try{await DB.saveSettings(p,q);$('sOk').textContent='Salvato.'}catch(er){$('sOk').textContent='Non salvato, riprova.'}return}
   if((b=t.closest('[data-copy]'))){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copiato'}catch(er){b.previousElementSibling.select()}return}
+  if((b=t.closest('[data-nooff]'))){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicura?';return}b.disabled=true;try{for(const id of b.dataset.nooff.split(','))await DB.updateBooking(id,{marketing:false})}catch(er){b.disabled=false;b.textContent='Riprova'}return}
   if(t.closest('#cAdd')){const c=$('cNew').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),p=+$('cPct').value;if(!c||!(p>0&&p<=50)){$('cErr').textContent='Scrivi un codice (lettere e numeri) e uno sconto tra 1 e 50.';return}await DB.saveCode(c,{pct:p,active:true,note:$('cNote').value.trim()});return}
   if((b=t.closest('[data-togc]'))){const c=b.dataset.togc;await DB.saveCode(c,{...S.codes[c],active:!S.codes[c].active});return}
   if((b=t.closest('[data-delc]'))){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicura?';return}await DB.deleteCode(b.dataset.delc);return}
